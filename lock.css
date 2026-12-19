@@ -11,7 +11,7 @@
 #lock{position:absolute;inset:0;z-index:25;transition:opacity .55s var(--ease),transform .7s cubic-bezier(.22,1,.36,1),filter .55s var(--ease);touch-action:none}
 [data-state=home] #lock{opacity:0;transform:translateY(-70px) scale(1.06);filter:blur(12px);pointer-events:none}
 #lBar{position:absolute;left:50%;margin-left:-85px;width:170px;height:4px;border-radius:2px;top:84px;background:rgba(255,255,255,.4);transition:top 1s cubic-bezier(.22,1,.36,1),background .8s,width 1s,margin-left 1s}
-#lClock{position:absolute;left:50%;margin-left:-155px;width:310px;height:330px;top:118px;
+#lClock{z-index:26;pointer-events:none;--c0:#ff6b57;position:absolute;left:50%;margin-left:-155px;width:310px;height:330px;top:118px;
   --so:11px;--si:7px;--col:rgba(255,255,255,.62);
   transition:top 1s cubic-bezier(.22,1,.36,1),width 1s cubic-bezier(.22,1,.36,1),height 1s cubic-bezier(.22,1,.36,1),margin-left 1s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 4px 18px rgba(60,30,140,.35))}
 #lClock svg{width:100%;height:100%;overflow:visible;display:block}
@@ -57,3 +57,20 @@ body.framed #pwr{display:block}
 
 .ico img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 #pdots{transition:opacity .4s}#screen:not([data-state=home]) #pdots{opacity:0}
+
+/* shared clock + date: one element morphs AOD → lock → home */
+#lDate{position:absolute;left:0;right:0;text-align:center;z-index:26;pointer-events:none;color:rgba(255,255,255,.85);font-weight:500;letter-spacing:.3px;text-shadow:0 1px 6px rgba(0,0,0,.25);
+  top:92px;font-size:15px;transition:top 1s cubic-bezier(.22,1,.36,1),font-size 1s cubic-bezier(.22,1,.36,1),opacity .6s}
+#screen[data-state=aod] #lDate{opacity:0}
+#screen[data-state=aod] #lClock{--c0:#dcdfe8}
+#screen[data-state=home] #lDate{top:calc(96px - var(--k)*.4);font-size:14px;transition-duration:.75s}
+#screen[data-state=home] #lBar{opacity:0;top:70px}
+#lBar{transition:top 1s cubic-bezier(.22,1,.36,1),background .8s,width 1s,margin-left 1s,opacity .5s}
+#screen[data-state=home] #lClock{top:calc(120px - var(--k)*.4);width:122px;height:130px;margin-left:-61px;--so:5px;--si:.01px;--col:rgba(255,255,255,.94);filter:none;
+  transition:top .75s cubic-bezier(.3,1,.3,1),width .75s cubic-bezier(.3,1,.3,1),height .75s cubic-bezier(.3,1,.3,1),margin-left .75s cubic-bezier(.3,1,.3,1)}
+#screen[data-state=home] #lClock .sf{opacity:0}
+#screen[data-state=home] #lClock .so{transition-duration:.75s}
+#lClock .sf{transition:opacity .5s}
+#screen.cc-open #lClock,#screen.cc-open #lDate{opacity:0}
+#lClock,#lDate{transition-property:top,width,height,margin-left,font-size,opacity,transform}
+#dateLine,#bigClock{display:none}

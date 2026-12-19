@@ -10,14 +10,14 @@ const DIG={0:'<rect x="4" y="4" width="16" height="92" rx="8"/>',1:'<path d="M6 
  9:`<g transform="rotate(180 12 50)">${six}</g>`};
 const SX=.64,GW=24*SX,GAP=7,CW=9;
 function clockSVG(t){
-  const [a,b,c,d]=t.replace(':','').split('');let x=0,gl='';
+  const [a,b,c,d]=t.replace(':','').split('');let x=0,A='',B='';
   const g=(ch)=>{const s=`<g transform="translate(${x} 0) scale(${SX} 1)">${DIG[ch]}</g>`;x+=GW+GAP;return s};
-  gl+=g(a);gl+=g(b);x+=CW+GAP;gl+=g(c);gl+=g(d);
-  const W=x-GAP;
-  return `<svg viewBox="-2 -4 ${W+4} 108" preserveAspectRatio="xMidYMid meet"><defs><g id="glyphs" stroke-linecap="round" stroke-linejoin="round" fill="none">${gl.replace(/class="co"/g,'')}</g>
-   <mask id="cmask" maskUnits="userSpaceOnUse" x="-10" y="-10" width="${W+20}" height="130"><use href="#glyphs" class="so" stroke="#fff"/><use href="#glyphs" class="si" stroke="#000"/></mask></defs>
-   <g mask="url(#cmask)"><use href="#glyphs" class="so" style="stroke:var(--col)"/></g><use href="#glyphs" class="sf"/>
-   <g class="dots" style="fill:var(--col)">${[36,64].map(y=>`<circle cx="${(GW*2+GAP*2)+CW/2}" cy="${y}" r="3.2"/>`).join('')}</g></svg>`;
+  A=g(a);B=g(b);x+=CW+GAP;B+=g(c)+g(d);
+  const W=x-GAP,def=(id,gl)=>`<g id="${id}" stroke-linecap="round" stroke-linejoin="round" fill="none">${gl}</g>`;
+  return `<svg viewBox="-2 -4 ${W+4} 108" preserveAspectRatio="xMidYMid meet"><defs>${def('gA',A)}${def('gB',B)}
+   <mask id="cmask" maskUnits="userSpaceOnUse" x="-10" y="-10" width="${W+20}" height="130"><use href="#gA" class="so" stroke="#fff"/><use href="#gB" class="so" stroke="#fff"/><use href="#gA" class="si" stroke="#000"/><use href="#gB" class="si" stroke="#000"/></mask></defs>
+   <g mask="url(#cmask)"><use href="#gA" class="so" style="stroke:var(--c0)"/><use href="#gB" class="so" style="stroke:var(--col)"/></g><use href="#gA" class="sf"/><use href="#gB" class="sf"/>
+   <g style="fill:var(--col)">${[36,64].map(y=>`<circle cx="${(GW*2+GAP*2)+CW/2}" cy="${y}" r="3.2"/>`).join('')}</g></svg>`;
 }
 /* the colon is drawn once via .dots; strip duplicate */
 let last='';
@@ -25,6 +25,10 @@ function tick(){
   const d=new Date();let h=d.getHours()%12||12;const t=String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   if(t===last)return;last=t;$('#lClock').innerHTML=clockSVG(t);
 }
+const lc=$('#lClock');scr.insertBefore(lc,$('#lock').nextSibling);
+const ld=document.createElement('div');ld.id='lDate';scr.insertBefore(ld,lc);
+function dtick(){ld.textContent=new Date().toLocaleDateString('en',{weekday:'short',month:'short',day:'numeric'})}
+dtick();setInterval(dtick,30000);
 tick();setInterval(tick,1000);
 $('.lkbtn.l').innerHTML='<svg viewBox="0 0 24 24"><path d="M9 3h6l-1 6H10zM10 9h4v12h-4z"/></svg>';
 $('.lkbtn.r').innerHTML='<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3.500"/><circle cx="12" cy="13.500" r="3.500"/><path d="M8.500 7l1.500-3h4l1.500 3"/></svg>';
@@ -46,8 +50,8 @@ const L=$('#lock');let y0=null,dy=0,moved=false;
 const sc=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s'))||1;
 L.addEventListener('pointerdown',e=>{if(OUI.state==='aod'){OUI.wake();y0=null;return}if(OUI.state!=='lock')return;y0=e.clientY;dy=0;moved=false;L.setPointerCapture(e.pointerId);L.style.transition='none'});
 L.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,(y0-e.clientY)/sc());if(dy>4)moved=true;
-  L.style.transform=`translateY(${-dy*.55}px) scale(${1+dy/2600})`;L.style.opacity=Math.max(0,1-dy/330);L.style.filter=`blur(${dy/40}px)`});
-const rel=()=>{if(y0==null)return;L.style.transition='';const go=dy>90;y0=null;L.style.transform='';L.style.opacity='';L.style.filter='';if(go)OUI.unlock();else if(!moved)0};
+  L.style.transform=`translateY(${-dy*.55}px) scale(${1+dy/2600})`;lc.style.transition='none';lc.style.transform=`translateY(${-dy*.18}px)`;ld.style.opacity=Math.max(0,1-dy/200);L.style.opacity=Math.max(0,1-dy/330);L.style.filter=`blur(${dy/40}px)`});
+const rel=()=>{if(y0==null)return;L.style.transition='';lc.style.transition='';lc.style.transform='';ld.style.opacity='';const go=dy>90;y0=null;L.style.transform='';L.style.opacity='';L.style.filter='';if(go)OUI.unlock();else if(!moved)0};
 L.addEventListener('pointerup',rel);L.addEventListener('pointercancel',rel);
 /* swipe-up from handle on lock also unlocks */
 $('#handleZone').addEventListener('pointermove',e=>{});
