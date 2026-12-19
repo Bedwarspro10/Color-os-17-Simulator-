@@ -113,7 +113,7 @@
   box-shadow:inset 0 0 0 .8px rgba(255,255,255,.13),inset 0 -1px 1px rgba(255,255,255,.16),0 18px 48px rgba(0,0,0,.35);
   scale:.9;translate:0 26px;opacity:0;transition:scale .5s cubic-bezier(.22,1,.36,1),translate .5s cubic-bezier(.22,1,.36,1),opacity .3s}
 #torch.open .tcard{scale:1;translate:0 0;opacity:1}
-#torch canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#torch canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:.8}
 #torch .tdots{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 #torch .tdots circle{fill:#fff;fill-opacity:.3}
 #torch .tico{position:absolute;left:50%;bottom:49px;width:60px;height:60px;margin-left:-30px;pointer-events:none;
