@@ -52,6 +52,8 @@ const sc=()=>parseFloat(getComputedStyle(root).getPropertyValue('--s'))||1;
 const num=v=>parseFloat(getComputedStyle(root).getPropertyValue(v));
 const APPCOL={store:'#fff',games:'#f5f6fa',themes:'#fff',settings:'#2b2e38',wallet:'#f4f5f9',video:'#fff',notes:'#ffc233',gallery:'#3d8bff',phone:'#22c065',messages:'#22c065',browser:'#fff',camera:'#1a1b20',weather:'#3d8bff',calc:'#2a2d36',shot:'#3a86ff'};
 const scr=$('#screen');
+const HOME=$('#home'),WALL=$('#wallpaper'),LC=$('#lClock');
+const clearRecede=()=>{HOME.style.scale='';HOME.style.opacity='';WALL.style.filter='';LC.style.opacity='';$('#lDate').style.opacity=''};
 const cl01=v=>Math.max(0,Math.min(1,v));
 function paint(win,p){
   const G=win._g,q=Math.min(1.05,Math.max(0,p[0]/100)),gg=cl01(p[1]/100),k=Math.max(0,1-q),qq=cl01(q);
@@ -62,7 +64,9 @@ function paint(win,p){
   win._sp_el.style.transform=`translate(${dx}px,${dy}px) scale(${s})`;
   win._sp_el.style.opacity=1-cl01((qq-.8)/.18);win._bi.style.opacity=cl01((qq-.8)/.18);
   win._in.style.opacity=cl01((qq-.42)/.38);win._in.style.transform=`scale(${.92+.08*cl01((qq-.42)/.5)})`;
-  scr.style.setProperty('--ap',(qq*(1-gg*.85)).toFixed(3));
+  const ap=qq*(1-gg*.85);
+  HOME.style.scale=(1-ap*.06).toFixed(4);HOME.style.opacity=(1-ap*.7).toFixed(3);WALL.style.filter=`brightness(${(1-ap*.25).toFixed(3)})`;
+  const co=Math.max(0,1-ap*1.8).toFixed(3);LC.style.opacity=co;$('#lDate').style.opacity=co;
 }
 function openApp(cell){
   if(cur||OUI.state!=='home'||(OUI.moved&&OUI.moved()))return;
@@ -82,7 +86,7 @@ function openApp(cell){
 function closeApp(){
   if(!cur)return;const win=cur;cur=null;win._ready=false;
   const sp=win._sp;sp.k=230;sp.z=.95;
-  sp.done=()=>{win.remove();if(!cur){layer.style.pointerEvents='none';scr.classList.remove('appv');scr.style.setProperty('--ap',0)}};
+  sp.done=()=>{win.remove();if(!cur){layer.style.pointerEvents='none';scr.classList.remove('appv');clearRecede()}};
   sp.to([0,0]);
   $('#handleZone').classList.remove('dark');
 }

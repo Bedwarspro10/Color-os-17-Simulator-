@@ -1,9 +1,9 @@
 /* OplusUI 17 — home engine styles (loaded after lock.css / cc.css) */
 
 /* page track + shared clock follow the pager */
-#track{position:absolute;inset:0;translate:var(--px,0px) 0;pointer-events:none}
+#track{position:absolute;inset:0;translate:0 0;pointer-events:none;will-change:translate}
 #track .it{pointer-events:auto}
-#lClock,#lDate{translate:var(--cpx,0px) 0}
+#lClock,#lDate{translate:0 0;will-change:translate}
 /* geometry is spring-driven from JS: no CSS geometry transitions */
 #lClock,#lDate{transition:opacity .4s var(--ease),filter .4s var(--ease)!important}
 #lClock .so,#lClock .si{transition:none!important}
@@ -127,9 +127,12 @@
 #screen:not([data-state=home]) #toast,#screen:not([data-state=home]) #rzbar{display:none}
 #screen.rz-mode #lDate{opacity:0!important}
 
-/* app open/close: cheap, GPU-friendly recede (no blur) */
-#screen.appv #home{filter:none!important;scale:calc(1 - var(--ap)*.06);opacity:calc(1 - var(--ap)*.7);will-change:scale,opacity}
-#screen.appv #wallpaper{filter:brightness(calc(1 - var(--ap)*.25))!important;scale:1!important}
+/* app open/close: values are written inline per frame (no inherited-variable style recalcs) */
+#screen.appv #home{filter:none!important;transition:none!important;will-change:scale,opacity}
+#screen.appv #wallpaper{transition:none!important;scale:1!important}
+#screen.appv #lClock,#screen.appv #lDate{transition:none!important}
+/* while anything is moving, skip live backdrop blur (the expensive part) */
+#screen.moving .glass,#screen.moving .it.app .card,#screen.appv .glass,#screen.appv .it.app .card,#screen.dragging .glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(255,255,255,.26)}
 .appwin{will-change:clip-path,transform;contain:layout paint}
 .appwin .splash{transform-origin:50% 50%;will-change:transform,opacity;transition:none}
 .appwin .inner{transform-origin:50% 40%;will-change:transform,opacity}

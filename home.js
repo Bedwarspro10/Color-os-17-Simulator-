@@ -128,10 +128,10 @@ function buildDock(ids){
 }
 
 /* ───────── pages ───────── */
-const pageSp=new Sp(1,p=>setPx(p[0]),260,.9);
-function setPx(v){pxv=v;scr.style.setProperty('--px',v+'px');scr.style.setProperty('--cpx',(OUI.state==='home'?v:0)+'px');if(dragging&&dragging.it===clockIt)syncClock()}
+const pageSp=new Sp(1,p=>setPx(p[0]),260,.9);pageSp.ready=true;
+function setPx(v){pxv=v;track.style.translate=v+'px 0';const cv=(OUI.state==='home'?v:0)+'px 0';lc.style.translate=cv;ld.style.translate=cv;if(dragging&&dragging.it===clockIt)syncClock()}
 function renderDots(){pdots.innerHTML=Array.from({length:pages},(_,i)=>`<i${i===cur?' class="on"':''}></i>`).join('')}
-function goPage(n,vx){cur=clamp(n,0,pages-1);if(vx)pageSp.v[0]=vx;pageSp.to([-cur*W],{k:260,z:.9});renderDots()}
+function goPage(n,vx){cur=clamp(n,0,pages-1);scr.classList.add('moving');pageSp.done=()=>scr.classList.remove('moving');if(vx)pageSp.v[0]=vx;pageSp.to([-cur*W],{k:260,z:.9});renderDots()}
 OUI.homePage=n=>goPage(n);
 function compactPages(){
   const used=[...new Set(items.map(i=>i.page))].sort((a,b)=>a-b);if(!used.length)return;
@@ -201,7 +201,7 @@ home.addEventListener('pointermove',e=>{
   if(g.mode==='idle'){
     if(Math.hypot(dx,dy)>8){
       clearTimeout(g.timer);
-      if(Math.abs(dx)>Math.abs(dy)&&!rz){g.mode='page';moved=true;home.setPointerCapture(e.pointerId);act.delete(pageSp);pageSp.on=false;g.base=pxv}
+      if(Math.abs(dx)>Math.abs(dy)&&!rz){g.mode='page';moved=true;scr.classList.add('moving');home.setPointerCapture(e.pointerId);act.delete(pageSp);pageSp.on=false;g.base=pxv}
       else g.mode='none';
     }
   }else if(g.mode==='page'){
@@ -220,7 +220,7 @@ const up=e=>{
   g=null;setTimeout(()=>moved=false,60);
 };
 home.addEventListener('pointerup',up);home.addEventListener('pointercancel',up);
-function releasePage(g){
+function releasePage(g){pageSp.done=()=>scr.classList.remove('moving');
   const h=g.hist,a=h[Math.max(0,h.length-4)],b=h[h.length-1],dt=(b[0]-a[0])/1000;
   const vx=dt>0?((b[1]-a[1])/sc())/dt:0,dx=pxv-g.base;let p=cur;
   if(dx<-50||vx<-450)p=cur+1;else if(dx>50||vx>450)p=cur-1;
@@ -488,11 +488,11 @@ new MutationObserver(()=>{
   const st=scr.dataset.state;if(st===lastSt)return;const was=lastSt;lastSt=st;
   if(st!=='home'){
     closeMenu();exitResize(true);cancelDrag();
-    if(was==='home'){clockSp.p[0]+=pxv;clockSp.fn(clockSp.p);scr.style.setProperty('--cpx','0px')}
+    if(was==='home'){clockSp.p[0]+=pxv;clockSp.fn(clockSp.p);lc.style.translate='0px 0';ld.style.translate='0px 0'}
     setTimeout(()=>{if(OUI.state!=='home'&&cur!==0){cur=0;act.delete(pageSp);pageSp.set([0]);renderDots()}},800);
   }else{
     if(cur!==0){cur=0;act.delete(pageSp);pageSp.set([0]);renderDots()}
-    scr.style.setProperty('--cpx',pxv+'px');
+    lc.style.translate=pxv+'px 0';ld.style.translate=pxv+'px 0';
   }
   syncClock();
 }).observe(scr,{attributes:true,attributeFilter:['data-state']});
