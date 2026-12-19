@@ -166,4 +166,11 @@ tl.addEventListener('click',()=>{tl.classList.contains('on')?show():hide()});
 /* pulling the CC down while the panel is open dismisses the panel instead */
 $('#ccZone').addEventListener('pointerdown',e=>{if(isOpen){e.stopImmediatePropagation();hide()}},true);
 })();
+/* settings gear (control centre header) → closes the CC and opens the Settings app from its home-screen icon */
+(()=>{const g=cc.querySelector('.ccbtn.g');if(!g)return;
+g.addEventListener('click',e=>{e.stopPropagation();
+ const cells=[...document.querySelectorAll('#home [data-id="settings"]')],sr=scr.getBoundingClientRect();
+ const cell=cells.find(c=>{const r=c.getBoundingClientRect();return r.right>sr.left&&r.left<sr.right})||cells[0];if(!cell)return;
+ if(OUI.closeTorch)OUI.closeTorch();OUI.closeCC&&OUI.closeCC();
+ setTimeout(()=>OUI.openApp(cell),220)})})();
 })();
