@@ -141,7 +141,7 @@ async function init(){
   state.u_resolution=Float32Array.of(canvas.width,canvas.height);state.u_density=density;state.u_time=((now-t0)*.001)%100;state.uFlashPos=Float32Array.of(0,-325*ratio);
   gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   for(const u of pass.uniforms){const loc=locs[u.uniformName],v=state[u.uniformName];if(!loc||v===undefined)continue;if(u.type==='float')gl.uniform1f(loc,v);else if(u.type==='Vec2')gl.uniform2fv(loc,v);else if(u.type==='Vec3')gl.uniform3fv(loc,v);else if(u.type==='Vec4')gl.uniform4fv(loc,v)}
-  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)/* 2nd pass: same shader, lifts the translucent beam core to the OEM's whiteness */}}}
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}}
 /* arc/beam follow the finger through a spring; targets are hard-limited to the dots (0..1), so it can't travel past the boundary and settles back onto it */
 function loop(now){if(!isOpen||!eng)return;const dt=Math.min(.032,lt?(now-lt)/1000:.016);lt=now;const cl=x=>Math.max(0,Math.min(1,x)),K=190,C=15;
  vv+=(K*(cl(tv)-vp)-C*vv)*dt;vp+=vv*dt;hv+=(K*(cl(th)-hp)-C*hv)*dt;hp+=hv*dt;eng.frame(now);raf=requestAnimationFrame(loop)}
