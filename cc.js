@@ -102,7 +102,7 @@ console.log('[torch] panel build 2 loaded');
 (()=>{
 const tl=cc.querySelectorAll('.tile')[1];if(!tl)return;
 const NS='http://www.w3.org/2000/svg';
-const dots=(()=>{let o='';const R=290.7,cx=156,cy=369.9,a=23.2*Math.PI/180;for(let i=0;i<21;i++){const t=-a+2*a*i/20;o+=`<circle cx="${(cx+R*Math.sin(t)).toFixed(2)}" cy="${(cy-R*Math.cos(t)).toFixed(2)}" r="1.7"/>`}return o})();
+const dots=(()=>{let o='';const R=290.7,cx=156,cy=369.9,a=23.2*Math.PI/180;for(let i=0;i<21;i++){const t=-a+2*a*i/20;o+=`<circle cx="${(cx+R*Math.sin(t)).toFixed(2)}" cy="${(cy-R*Math.cos(t)).toFixed(2)}" r="1.25"/>`}return o})();
 const tp=document.createElement('div');tp.id='torch';
 tp.innerHTML=`<div class="tlabel">Torch: on</div><div class="tcard"><canvas></canvas><svg class="tdots" viewBox="0 0 312 452">${dots}</svg>
 <svg class="tico" viewBox="0 0 60 60"><defs><linearGradient id="tsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f4f4f6"/><stop offset="1" stop-color="#c9c9ce"/></linearGradient></defs>
@@ -110,7 +110,7 @@ tp.innerHTML=`<div class="tlabel">Torch: on</div><div class="tcard"><canvas></ca
 <path fill="#000" d="M30,24.333L30,24.333A2.667,2.667 0,0 1,32.667 27L32.667,30.333A2.667,2.667 0,0 1,30 33L30,33A2.667,2.667 0,0 1,27.333 30.333L27.333,27A2.667,2.667 0,0 1,30 24.333z"/><circle cx="30" cy="27.333" r="1" fill="#ff7700"/></svg></div>`;
 cc.after(tp);
 const card=tp.querySelector('.tcard'),canvas=tp.querySelector('canvas');
-let eng=null,raf=0,vp=1,hp=.5,isOpen=false;
+let eng=null,raf=0,vp=.66,hp=.57,tv=.66,th=.57,vv=0,hv=0,lt=0,isOpen=false;
 /* --- .coz loader + bezier/key evaluation: same logic as the standalone shader test --- */
 async function loadCoz(url){const res=await fetch(url);if(!res.ok)throw new Error('HTTP '+res.status);const buf=await res.arrayBuffer();const view=new DataView(buf),bytes=new Uint8Array(buf),dec=new TextDecoder('utf-8');let pos=0;
  while(pos<=bytes.length-46){if(view.getUint32(pos,true)===0x02014b50){const method=view.getUint16(pos+10,true),cSize=view.getUint32(pos+20,true),nl=view.getUint16(pos+28,true),el=view.getUint16(pos+30,true),cl=view.getUint16(pos+32,true),lo=view.getUint32(pos+42,true),name=dec.decode(bytes.subarray(pos+46,pos+46+nl));
@@ -126,7 +126,7 @@ async function init(){
  const scene=await loadCoz('assets/flashlight_coe.coz'),layer=scene.layers.at(0),pass=layer.render.at(0);
  const sc=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s'))||1,dpr=Math.min((window.devicePixelRatio||1)*sc,3);
  canvas.width=Math.round(card.offsetWidth*dpr);canvas.height=Math.round(card.offsetHeight*dpr);
- const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:true});if(!gl)throw new Error('WebGL2 not supported');
+ const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true});if(!gl)throw new Error('WebGL2 not supported');
  const pr=prog(gl,pass.vs,pass.fs);gl.useProgram(pr);
  const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,Float32Array.of(-1,-1,0,1,1,-1,1,1,-1,1,0,0,1,1,1,0),gl.STATIC_DRAW);
  const pl=gl.getAttribLocation(pr,'a_position'),ul=gl.getAttribLocation(pr,'a_texCoord');gl.enableVertexAttribArray(pl);gl.vertexAttribPointer(pl,2,gl.FLOAT,false,16,0);if(ul!==-1){gl.enableVertexAttribArray(ul);gl.vertexAttribPointer(ul,2,gl.FLOAT,false,16,8)}
@@ -137,21 +137,23 @@ async function init(){
  const run=(n,p)=>{const ls=anims[n];if(!ls)return;for(const l of ls){if(l.type==='float'&&l.animKeys.value)state[l.name]=evalKeys(l.animKeys.value,p);else if(l.type==='Vec3'){const c=state[l.name]?Float32Array.from(state[l.name]):new Float32Array(3);if(l.animKeys.x)c[0]=evalKeys(l.animKeys.x,p);if(l.animKeys.y)c[1]=evalKeys(l.animKeys.y,p);if(l.animKeys.z)c[2]=evalKeys(l.animKeys.z,p);state[l.name]=c}}};
  /* shader units are authored for a 1080px-wide screen: scale by the phone screen width (card is 87% of it) */
  const ratio=360*dpr/1080,density=ratio*3,t0=performance.now();
- eng={frame(now){const sv=vp,sh=hp;run('horizontal',sh);run('vertical',sv);
+ eng={frame(now){const sv=vp*.875,sh=hp*.83;/* max travel = the dotted boundary */run('horizontal',sh);run('vertical',sv);
   state.u_resolution=Float32Array.of(canvas.width,canvas.height);state.u_density=density;state.u_time=((now-t0)*.001)%100;state.uFlashPos=Float32Array.of(0,-325*ratio);
   gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   for(const u of pass.uniforms){const loc=locs[u.uniformName],v=state[u.uniformName];if(!loc||v===undefined)continue;if(u.type==='float')gl.uniform1f(loc,v);else if(u.type==='Vec2')gl.uniform2fv(loc,v);else if(u.type==='Vec3')gl.uniform3fv(loc,v);else if(u.type==='Vec4')gl.uniform4fv(loc,v)}
-  gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}}
-function loop(now){if(!isOpen||!eng)return;eng.frame(now);raf=requestAnimationFrame(loop)}
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)/* 2nd pass: same shader, lifts the translucent beam core to the OEM's whiteness */}}}
+/* arc/beam follow the finger through a spring; targets are hard-limited to the dots (0..1), so it can't travel past the boundary and settles back onto it */
+function loop(now){if(!isOpen||!eng)return;const dt=Math.min(.032,lt?(now-lt)/1000:.016);lt=now;const cl=x=>Math.max(0,Math.min(1,x)),K=190,C=15;
+ vv+=(K*(cl(tv)-vp)-C*vv)*dt;vp+=vv*dt;hv+=(K*(cl(th)-hp)-C*hv)*dt;hp+=hv*dt;eng.frame(now);raf=requestAnimationFrame(loop)}
 let initP=null;
 function show(){if(isOpen)return;isOpen=true;OUI.torchOpen=true;if(OUI.closeCC)OUI.closeCC();tp.classList.add('open');
  (initP=initP||init().catch(e=>{console.error('torch shader:',e);initP=null;tp.querySelector('.tlabel').textContent='Torch: on  ('+String(e.message||e).slice(0,70)+')'})).then(()=>{if(isOpen&&eng){cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}})}
 function hide(){if(!isOpen)return;isOpen=false;OUI.torchOpen=false;tp.classList.remove('open');setTimeout(()=>{if(!isOpen)cancelAnimationFrame(raf)},400)}
 OUI.openTorch=show;OUI.closeTorch=hide;
 /* drag on the card = intensity (vertical) + beam spread (horizontal), exactly like the test */
-let drag=false;const setFrom=e=>{const r=card.getBoundingClientRect();hp=Math.min(Math.max((e.clientX-r.left)/r.width,0),1);vp=Math.min(Math.max((r.bottom-e.clientY)/r.height,0),1)};
-card.addEventListener('pointerdown',e=>{drag=true;card.setPointerCapture(e.pointerId);setFrom(e);e.stopPropagation()});
-card.addEventListener('pointermove',e=>{if(drag)setFrom(e)});card.addEventListener('pointerup',()=>drag=false);card.addEventListener('pointercancel',()=>drag=false);
+let drag=false,x0=0,y0=0,v0=0,h0=0;const lim=x=>Math.max(-.12,Math.min(1.12,x));
+card.addEventListener('pointerdown',e=>{drag=true;card.setPointerCapture(e.pointerId);x0=e.clientX;y0=e.clientY;v0=Math.max(0,Math.min(1,tv));h0=Math.max(0,Math.min(1,th));e.stopPropagation()});
+card.addEventListener('pointermove',e=>{if(!drag)return;const sc=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s'))||1;tv=lim(v0+(y0-e.clientY)/sc/300);th=lim(h0+(e.clientX-x0)/sc/260)});card.addEventListener('pointerup',()=>{drag=false;tv=Math.max(0,Math.min(1,tv));th=Math.max(0,Math.min(1,th))});card.addEventListener('pointercancel',()=>{drag=false;tv=Math.max(0,Math.min(1,tv));th=Math.max(0,Math.min(1,th))});
 /* tap outside the card = dismiss panel (torch stays on) */
 tp.addEventListener('pointerdown',e=>{if(!card.contains(e.target))hide()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen)hide()});
