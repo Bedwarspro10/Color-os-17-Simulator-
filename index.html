@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#151a52">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>OplusUI 17</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="device">
+    <div id="screen">
+
+      <!-- WALLPAPER -->
+      <svg id="wallpaper" viewBox="0 0 360 840" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="wBase" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1a1448"/><stop offset=".38" stop-color="#3b2a8f"/>
+            <stop offset=".62" stop-color="#2a1f74"/><stop offset="1" stop-color="#121a5a"/>
+          </linearGradient>
+          <linearGradient id="wA" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ff5f8f"/><stop offset=".55" stop-color="#ff8a4c"/><stop offset="1" stop-color="#ffb347"/>
+          </linearGradient>
+          <linearGradient id="wB" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#7b3dff"/><stop offset="1" stop-color="#d667ff"/>
+          </linearGradient>
+          <radialGradient id="wGlow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#b58cff" stop-opacity=".75"/><stop offset="1" stop-color="#b58cff" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="blur18"><feGaussianBlur stdDeviation="18"/></filter>
+          <filter id="blur6"><feGaussianBlur stdDeviation="5"/></filter>
+        </defs>
+        <rect width="360" height="840" fill="url(#wBase)"/>
+        <circle cx="250" cy="330" r="170" fill="url(#wGlow)"/>
+        <circle cx="40" cy="120" r="130" fill="url(#wGlow)" opacity=".45"/>
+        <g filter="url(#blur6)">
+          <path d="M-40 560 C60 470 170 520 250 600 C320 665 360 700 420 690 L420 840 L-40 840Z" fill="url(#wB)" opacity=".85"/>
+          <path d="M120 470 C210 420 300 450 370 520 L370 640 C300 580 220 560 150 575 C100 585 80 520 120 470Z" fill="url(#wA)" opacity=".95"/>
+        </g>
+        <path d="M-20 640 C70 600 160 640 230 700 C290 750 340 760 400 740 L400 840 L-20 840Z" fill="#1b1f6b" opacity=".8"/>
+        <path d="M-20 700 C80 690 170 730 250 790 L250 840 L-20 840Z" fill="#101552" opacity=".85"/>
+      </svg>
+
+      <!-- STATUS BAR -->
+      <div id="status">
+        <span id="sbClock">10:00</span>
+        <i id="cutout"></i>
+        <span class="sb-right">
+          <svg class="ic" viewBox="0 0 20 20"><path d="M2 15h2.4v3H2zM6.6 12h2.4v6H6.6zM11.2 8.5h2.4V18h-2.4zM15.8 4h2.4v14h-2.4z" fill="#fff"/></svg>
+          <svg class="ic" viewBox="0 0 20 20"><path d="M10 16.2l2.4-2.8a3.6 3.6 0 0 0-4.8 0L10 16.2zM10 7.2c-2.6 0-5 1-6.8 2.7l1.5 1.7a7.7 7.7 0 0 1 10.6 0l1.5-1.7A9.9 9.9 0 0 0 10 7.2zM10 3C6.1 3 2.600 4.500.0 6.900l1.500 1.700a11.600 11.600 0 0 1 17 0l1.500-1.700C16.400 4.500 13.900 3 10 3z" fill="#fff" transform="translate(0 .5)"/></svg>
+          <span id="batt"><b id="battPct">100</b></span>
+        </span>
+      </div>
+
+      <!-- HOME -->
+      <main id="home">
+        <div id="dateLine">9月17日 周四 八月初七</div>
+        <div id="bigClock">10:00</div>
+
+        <section id="widgets">
+          <div class="glass wgt wgt-l">
+            <div class="wgt-inner">
+              <div class="wgt-17">17</div>
+              <div class="wgt-os">ColorOS</div>
+              <div class="wgt-pill"><svg viewBox="0 0 12 12"><rect x="1.500" y="1.500" width="9" height="9" rx="2.500" fill="none" stroke="#fff" stroke-width="1.100"/><path d="M4 6h4M6 4v4" stroke="#fff" stroke-width="1.100" stroke-linecap="round"/></svg><span data-t="highlights">亮点功能</span></div>
+            </div>
+          </div>
+          <div class="glass wgt wgt-r">
+            <div class="mini-grid" id="miniGrid"></div>
+            <div class="wgt-cap" data-t="suggest">小布建议</div>
+          </div>
+        </section>
+
+        <section id="grid"></section>
+
+        <div id="xiaobu"><svg viewBox="0 0 14 14"><rect x="1.500" y="2" width="11" height="9" rx="3" fill="none" stroke="#fff" stroke-width="1.200"/><circle cx="5" cy="6.500" r=".9" fill="#fff"/><circle cx="9" cy="6.500" r=".9" fill="#fff"/></svg><span data-t="useXiaobu">用小布</span></div>
+
+        <nav id="dock"></nav>
+      </main>
+
+      <div id="appLayer"></div>
+      <div id="handleZone"><i id="handle"></i></div>
+    </div>
+  </div>
+</div>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

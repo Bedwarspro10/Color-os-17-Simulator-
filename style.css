@@ -1,0 +1,88 @@
+/* OplusUI 17 — Home screen. Logical screen = 360 x H (dp). Scaled to fit by app.js.
+   Token source: firmware_reference/OplusUI17_CoreTokens.json (status bar: clock 13dp, icon 20dp, end padding 27dp, battery 24x12dp; handle 120dp). */
+:root{
+  --W:360px; --H:840px; --s:1; --k:0px;
+  --font:"OPPO Sans","OPlusSans","OplusSans 3.0","HarmonyOS Sans SC","Noto Sans CJK SC","PingFang SC","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --spring:cubic-bezier(.2,.9,.25,1.05);
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;background:#0b0b10;overflow:hidden;font-family:var(--font);overscroll-behavior:none;touch-action:none}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#1b1b26,#08080c)}
+#device{position:relative;width:var(--W);height:var(--H);transform:scale(var(--s));transform-origin:center center;flex:none}
+#screen{position:absolute;inset:0;overflow:hidden;background:#151a52;color:#fff;border-radius:0}
+
+/* desktop bezel */
+body.framed #device{padding:0}
+body.framed #screen{border-radius:46px;box-shadow:0 0 0 7px #d7d9e6,0 0 0 8px #8b8da0,0 0 0 11px #0c0c10,0 30px 80px rgba(0,0,0,.65)}
+
+#wallpaper{position:absolute;inset:0;width:100%;height:100%}
+
+/* status bar */
+#status{position:absolute;top:0;left:0;right:0;height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 27px 0 24px;z-index:20;pointer-events:none}
+#sbClock{font-size:13px;font-weight:600;letter-spacing:.1px}
+#cutout{position:absolute;left:50%;top:9px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#000;box-shadow:0 0 0 1.500px #0a0a12,inset 0 0 2px #223}
+.sb-right{display:flex;align-items:center;gap:5px}
+.ic{width:15px;height:15px;display:block}
+#batt{position:relative;display:flex;align-items:center;justify-content:center;width:24px;height:12px;border-radius:4px;background:rgba(255,255,255,.92);margin-left:1.67px}
+#batt b{font-size:9px;font-weight:700;color:#1c1c28;letter-spacing:-.2px}
+
+/* home */
+#home{position:absolute;inset:0;transition:transform .45s var(--ease),opacity .35s var(--ease),filter .45s var(--ease)}
+#home.away{transform:scale(.94);opacity:.5;filter:blur(3px)}
+#dateLine{position:absolute;top:calc(104px - var(--k)*.4);left:0;right:0;text-align:center;font-size:17px;font-weight:500;color:rgba(255,255,255,.62);letter-spacing:.6px}
+#bigClock{position:absolute;top:calc(124px - var(--k)*.4);left:0;right:0;height:104px;text-align:center;font-size:92px;line-height:104px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(80,60,180,.35))}
+
+/* glass */
+.glass{background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);box-shadow:inset 0 0 0 .6px rgba(255,255,255,.28),0 6px 20px rgba(20,10,60,.18)}
+
+/* widgets */
+#widgets{position:absolute;top:calc(280px - var(--k)*.6);left:22px;right:22px;height:142px}
+.wgt{position:absolute;top:0;height:142px;border-radius:30px;transition:transform .35s var(--spring)}
+.wgt:active{transform:scale(.97)}
+.wgt-l{left:0;width:148px;padding:8px}
+.wgt-inner{width:100%;height:100%;border-radius:24px;background:linear-gradient(160deg,#1f1e35,#0f0f1c);display:flex;flex-direction:column;align-items:center;padding-top:14px;position:relative;overflow:hidden}
+.wgt-inner::before{content:"";position:absolute;left:-20%;top:-30%;width:90%;height:80%;background:radial-gradient(circle,rgba(130,110,255,.35),transparent 65%)}
+.wgt-17{font-size:54px;font-weight:600;line-height:56px;position:relative}
+.wgt-os{font-size:15px;font-weight:600;margin-top:0;position:relative;letter-spacing:.3px}
+.wgt-pill{position:absolute;bottom:10px;left:10px;right:10px;height:26px;border-radius:13px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:500}
+.wgt-pill svg{width:12px;height:12px}
+.wgt-r{right:0;width:148px;padding:12px 12px 0}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 10px;justify-items:center}
+.mini-grid .ico{width:54px;height:54px}
+.wgt-cap{position:absolute;left:0;right:0;top:150px;text-align:center;font-size:11px;color:rgba(255,255,255,.88);text-shadow:0 1px 3px rgba(0,0,0,.35)}
+
+/* icons */
+.ico{position:relative;display:block;width:58px;height:58px;border-radius:17px;overflow:hidden;box-shadow:0 3px 10px rgba(10,5,50,.28),inset 0 0 0 .5px rgba(255,255,255,.35);transition:transform .35s var(--spring),filter .2s}
+.ico svg{width:100%;height:100%;display:block}
+.cell{display:flex;flex-direction:column;align-items:center;width:87px;cursor:pointer}
+.cell:active .ico{transform:scale(.88);filter:brightness(.82)}
+.cell span{margin-top:6px;font-size:11px;font-weight:500;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4);white-space:nowrap}
+
+#grid{position:absolute;top:calc(468px - var(--k)*.8);left:6px;right:6px;display:grid;grid-template-columns:repeat(4,87px);row-gap:21px}
+
+#xiaobu{position:absolute;bottom:134px;left:50%;transform:translateX(-50%);height:24px;padding:0 11px;border-radius:12px;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.3);display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:500}
+#xiaobu svg{width:12px;height:12px}
+
+#dock{position:absolute;bottom:42px;left:6px;right:6px;display:grid;grid-template-columns:repeat(4,87px)}
+#dock .cell span{display:none}
+
+/* gesture handle */
+#handleZone{position:absolute;left:0;right:0;bottom:0;height:34px;z-index:40;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;touch-action:none}
+#handle{display:block;width:120px;height:4px;border-radius:2px;background:rgba(255,255,255,.92);box-shadow:0 0 6px rgba(0,0,0,.25);transition:transform .25s var(--spring),width .25s var(--spring),background .3s}
+#handleZone.drag #handle{width:140px;transform:scaleY(1.2)}
+#handleZone.dark #handle{background:rgba(20,20,30,.85);box-shadow:none}
+
+/* app window (opens from icon) */
+#appLayer{position:absolute;inset:0;pointer-events:none;z-index:30}
+.appwin{position:absolute;overflow:hidden;background:#f4f5f9;color:#16161e;pointer-events:auto;will-change:left,top,width,height,border-radius;
+  transition:left .42s var(--ease),top .42s var(--ease),width .42s var(--ease),height .42s var(--ease),border-radius .42s var(--ease),opacity .25s .17s}
+.appwin .inner{position:absolute;left:0;top:0;width:var(--W);height:var(--H);opacity:0;transition:opacity .2s .12s;display:flex;flex-direction:column;align-items:center;padding-top:200px}
+.appwin.open .inner{opacity:1}
+.appwin .big{width:96px;height:96px;border-radius:28px}
+.appwin h2{margin-top:22px;font-size:22px;font-weight:600}
+.appwin p{margin-top:8px;font-size:13px;color:#6a6c7a}
+.appwin .iconfill{position:absolute;inset:0;transition:opacity .2s .1s}
+.appwin.open .iconfill{opacity:0}
+.appwin .iconfill svg{width:100%;height:100%}
