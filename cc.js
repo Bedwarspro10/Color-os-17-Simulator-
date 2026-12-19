@@ -97,6 +97,7 @@ z.addEventListener('pointerup',up);z.addEventListener('pointercancel',up);
 let cy=null;cc.addEventListener('pointerdown',e=>{if(e.target===cc)cy=e.clientY});
 cc.addEventListener('pointermove',e=>{if(cy!=null&&(cy-e.clientY)/sc()>50){cy=null;close()}});cc.addEventListener('pointerup',()=>cy=null);
 addEventListener('keydown',e=>{if(e.key==='c'||e.key==='C')OUI.ccOpen?close():OUI.state==='home'&&open()});
+console.log('[torch] panel build 2 loaded');
 /* ===== TORCH PANEL: ColorOS 17 torch UI + OEM shader (flashlight_coe.coz, unmodified) — drag = intensity (vertical) / spread (horizontal) ===== */
 (()=>{
 const tl=cc.querySelectorAll('.tile')[1];if(!tl)return;
@@ -144,7 +145,7 @@ async function init(){
 function loop(now){if(!isOpen||!eng)return;eng.frame(now);raf=requestAnimationFrame(loop)}
 let initP=null;
 function show(){if(isOpen)return;isOpen=true;OUI.torchOpen=true;if(OUI.closeCC)OUI.closeCC();tp.classList.add('open');
- (initP=initP||init().catch(e=>{console.error('torch shader:',e);initP=null})).then(()=>{if(isOpen&&eng){cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}})}
+ (initP=initP||init().catch(e=>{console.error('torch shader:',e);initP=null;tp.querySelector('.tlabel').textContent='Torch: on  ('+String(e.message||e).slice(0,70)+')'})).then(()=>{if(isOpen&&eng){cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}})}
 function hide(){if(!isOpen)return;isOpen=false;OUI.torchOpen=false;tp.classList.remove('open');setTimeout(()=>{if(!isOpen)cancelAnimationFrame(raf)},400)}
 OUI.openTorch=show;OUI.closeTorch=hide;
 /* drag on the card = intensity (vertical) + beam spread (horizontal), exactly like the test */
@@ -156,9 +157,9 @@ tp.addEventListener('pointerdown',e=>{if(!card.contains(e.target))hide()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen)hide()});
 /* torch tile: tap on → panel; tap off → panel closes; long-press while on → reopen panel */
 let lp=0,lpd=false;
-tl.addEventListener('pointerdown',()=>{lpd=false;clearTimeout(lp);lp=setTimeout(()=>{if(tl.classList.contains('on')){lpd=true;show()}},450)});
+tl.addEventListener('pointerdown',()=>{lpd=false;clearTimeout(lp);lp=setTimeout(()=>{lpd=true;tl.classList.add('on');show()},450)});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>tl.addEventListener(n,()=>clearTimeout(lp)));
-tl.addEventListener('click',e=>{if(lpd){lpd=false;e.stopImmediatePropagation();e.preventDefault()}},true);
+tl.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('em')){e.stopImmediatePropagation();e.preventDefault();tl.classList.add('on');show();return}if(lpd){lpd=false;e.stopImmediatePropagation();e.preventDefault()}},true);
 tl.addEventListener('click',()=>{tl.classList.contains('on')?show():hide()});
 /* pulling the CC down while the panel is open dismisses the panel instead */
 $('#ccZone').addEventListener('pointerdown',e=>{if(isOpen){e.stopImmediatePropagation();hide()}},true);
