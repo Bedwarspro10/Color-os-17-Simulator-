@@ -63,5 +63,5 @@ hz.addEventListener('pointerup',()=>hy=null);
 /* sleep: power button, key P, double-tap empty home */
 $('#pwr').addEventListener('click',()=>OUI.state==='aod'?OUI.wake():OUI.sleep());
 addEventListener('keydown',e=>{if(e.key==='p'||e.key==='P')OUI.state==='aod'?OUI.wake():OUI.sleep();if((e.key===' '||e.key==='Enter')&&OUI.state==='aod')OUI.wake();if(e.key==='ArrowUp'&&OUI.state==='lock')OUI.unlock()});
-let tp=0;$('#home').addEventListener('pointerup',e=>{if(OUI.state!=='home'||e.target.closest('.cell,.wgt,#xiaobu')||(OUI.moved&&OUI.moved()))return;const n=performance.now();if(n-tp<320)OUI.sleep();tp=n});
+let tp=0;$('#home').addEventListener('pointerup',e=>{if(OUI.state!=='home'||e.target.closest('.cell,.wgt,.it,.menu,#xiaobu')||(OUI.busy&&OUI.busy())||(OUI.moved&&OUI.moved()))return;const n=performance.now();if(n-tp<320)OUI.sleep();tp=n});
 })();

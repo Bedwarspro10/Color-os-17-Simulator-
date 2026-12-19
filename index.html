@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="lock.css">
 <link rel="stylesheet" href="cc.css">
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
 <div id="stage">
@@ -35,31 +36,16 @@
 
       <!-- HOME -->
       <main id="home">
-        <div id="dateLine">9月17日 周四 八月初七</div>
-        <div id="bigClock">10:00</div>
-
-        <section id="widgets">
-          <div class="glass wgt wgt-l">
-            <div class="wgt-inner">
-              <div class="wgt-17">17</div>
-              <div class="wgt-os">ColorOS</div>
-              <div class="wgt-pill"><svg viewBox="0 0 12 12"><rect x="1.500" y="1.500" width="9" height="9" rx="2.500" fill="none" stroke="#fff" stroke-width="1.100"/><path d="M4 6h4M6 4v4" stroke="#fff" stroke-width="1.100" stroke-linecap="round"/></svg><span data-t="highlights">亮点功能</span></div>
-            </div>
-          </div>
-          <div class="glass wgt wgt-r">
-            <div class="mini-grid" id="miniGrid"></div>
-            <div class="wgt-cap" data-t="suggest">小布建议</div>
-          </div>
-        </section>
-
-        <section id="grid"></section>
-        <section id="grid2"></section>
-        <div id="pdots"><i class="on"></i><i></i></div>
-
+        <div id="track"></div>
+        <div id="pdots"></div>
         <div id="xiaobu"><svg viewBox="0 0 14 14"><rect x="1.500" y="2" width="11" height="9" rx="3" fill="none" stroke="#fff" stroke-width="1.200"/><circle cx="5" cy="6.500" r=".9" fill="#fff"/><circle cx="9" cy="6.500" r=".9" fill="#fff"/></svg><span data-t="useXiaobu">用小布</span></div>
-
         <nav id="dock"></nav>
       </main>
+
+      <div id="scrim"></div>
+      <div id="fl"></div>
+      <div id="rzbar"></div>
+      <div id="toast"></div>
 
       <div id="appLayer"></div>
       <div id="lock"><div id="lBar"></div><div id="lClock"></div><i class="lkbtn l"></i><i class="lkbtn r"></i></div>
@@ -74,6 +60,6 @@
 <script src="app.js"></script>
 <script src="lock.js"></script>
 <script src="cc.js"></script>
-<script src="pager.js"></script>
+<script src="home.js"></script>
 </body>
 </html>

@@ -17,22 +17,17 @@ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);
 document.documentElement.lang=LANG==='zh'?'zh-CN':'en';
 
 const mk=(id,label)=>{const c=document.createElement('div');c.className='cell';c.dataset.id=id;
-  c.innerHTML=`<i class="ico">${ICONS[id]}</i>${label?`<span>${label}</span>`:''}`;c.addEventListener('click',()=>openApp(c));return c};
-GRID.forEach(id=>$('#grid').append(mk(id,T.apps[id])));
-GRID2.forEach(id=>$('#grid2').append(mk(id,T.apps[id])));
-DOCK.forEach(id=>$('#dock').append(mk(id,'')));
-['xmsg','xcircle','xplay','xcube'].forEach(id=>{const i=document.createElement('i');i.className='ico';i.innerHTML=ICONS[id];$('#miniGrid').append(i)});
+  c.innerHTML=`<i class="ico">${ICONS[id]}</i>${label?`<span>${label}</span>`:''}`;return c};
 
 /* clock + date */
 function tick(){
   const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-  $('#sbClock').textContent=(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0');$('#bigClock').textContent=hm;
+  $('#sbClock').textContent=(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0');
   let lunar='';
   if(LANG==='zh'){try{
     const p=Object.fromEntries(new Intl.DateTimeFormat('zh-u-ca-chinese',{month:'long',day:'numeric'}).formatToParts(d).map(x=>[x.type,x.value]));
     const n=parseInt(p.day),ch='零一二三四五六七八九十',dn=n<=10?'初'+(n==10?'十':ch[n]):n<20?'十'+ch[n-10]:n==20?'二十':n<30?'廿'+ch[n-20]:'三十';
     lunar=' '+p.month+dn;}catch(e){}}
-  $('#dateLine').textContent=LANG==='zh'?`${d.getMonth()+1}月${d.getDate()}日 ${T.wk[d.getDay()]}${lunar}`:`${T.wk[d.getDay()]}, ${d.toLocaleDateString('en',{month:'short',day:'numeric'})}`;
 }
 tick();setInterval(tick,1000);
 
@@ -94,7 +89,7 @@ function closeApp(){
   $('#handleZone').classList.remove('dark');
   setTimeout(()=>{win.remove();layer.style.pointerEvents='none'},520);
 }
-OUI.closeApp=closeApp;OUI.hasApp=()=>!!cur;
+OUI.closeApp=closeApp;OUI.hasApp=()=>!!cur;OUI.openApp=openApp;OUI.mk=mk;OUI.T=T;OUI.APPS={GRID,GRID2,DOCK};
 
 /* gesture handle: drag up (interactive) */
 const hz=$('#handleZone');let y0=null,dp=0,t0=0;
