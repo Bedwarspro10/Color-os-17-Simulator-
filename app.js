@@ -72,19 +72,22 @@ function openApp(cell){
   if(cur||OUI.state!=='home'||(OUI.moved&&OUI.moved()))return;
   const id=cell.dataset.id,ico=cell.querySelector('.ico'),r=ico.getBoundingClientRect(),sr=$('#screen').getBoundingClientRect(),s=sc(),Wd=360,Hd=num('--H');
   const x=(r.left-sr.left)/s,y=(r.top-sr.top)/s,w=r.width/s,h=r.height/s,rad=w*.27;
-  const win=document.createElement('div');win.className='appwin';win.style.background=APPCOL[id]||'#fff';
+  const isSet=id==='settings'&&OUI.Settings;
+  const win=document.createElement('div');win.className='appwin';win.style.background=isSet?OUI.Settings.bg():(APPCOL[id]||'#fff');
   const dark=['settings','calc','camera'].includes(id);
-  win.innerHTML=`<i class="splash ico" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${ICONS[id]}</i><div class="inner${dark?' dk':''}"><i class="ico big">${ICONS[id]}</i><h2>${T.apps[id]}</h2><p>OplusUI 17</p></div>`;
+  win.innerHTML=`<i class="splash ico" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${ICONS[id]}</i>`+(isSet?`<div class="inner st-host"><i class="big" style="display:none"></i></div>`:`<div class="inner${dark?' dk':''}"><i class="ico big">${ICONS[id]}</i><h2>${T.apps[id]}</h2><p>OplusUI 17</p></div>`);
   win._sp_el=win.querySelector('.splash');win._in=win.querySelector('.inner');win._bi=win.querySelector('.inner .big');
   win._g={x,y,w,h,rad,Wd,Hd,devRad:document.body.classList.contains('framed')?46:0,cy:260+48,big:96};
-  layer.append(win);layer.style.pointerEvents='auto';cur=win;
+  layer.append(win);layer.style.pointerEvents='auto';cur=win;if(isSet)OUI.Settings.mount(win._in);
   scr.classList.add('appv');scr.style.setProperty('--apd','0s');
   const sp=win._sp=new OUI.Sp(2,p=>paint(win,p),250,.93);sp.set([0,0]);sp.to([100,0]);
   sp.done=()=>{if(cur===win){win._ready=true}};
   $('#handleZone').classList.add('dark');
+  if(isSet)OUI.Settings.onOpen();
 }
 function closeApp(){
   if(!cur)return;const win=cur;cur=null;win._ready=false;
+  if(OUI.Settings&&win._in.classList.contains('st-host'))OUI.Settings.onClose();
   const sp=win._sp;sp.k=230;sp.z=.95;
   sp.done=()=>{win.remove();if(!cur){layer.style.pointerEvents='none';scr.classList.remove('appv');clearRecede()}};
   sp.to([0,0]);
@@ -103,7 +106,7 @@ const end=()=>{if(y0==null)return;const fast=dp>.06&&performance.now()-t0<220;
   else if(OUI.ccOpen){if(dp>.15||fast)OUI.closeCC();else OUI.ccDrag(0,true)}
   y0=null;hz.classList.remove('drag')};
 hz.addEventListener('pointerup',end);hz.addEventListener('pointercancel',end);
-addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Home')closeApp()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&cur&&OUI.Settings&&cur._in.classList.contains('st-host')&&OUI.Settings.back())return;if(e.key==='Escape'||e.key==='Home')closeApp()});
 
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
