@@ -133,3 +133,7 @@
 .appwin{will-change:clip-path,transform;contain:layout paint}
 .appwin .splash{transform-origin:50% 50%;will-change:transform,opacity;transition:none}
 .appwin .inner{transform-origin:50% 40%;will-change:transform,opacity}
+
+/* wallpaper + images are never interactive: no long-press image menu, no drag, no selection */
+#wallpaper,img{pointer-events:none;-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body,#stage,#device,#screen{-webkit-touch-callout:none}

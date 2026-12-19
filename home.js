@@ -36,6 +36,8 @@ class Sp{
 }
 
 OUI.Sp=Sp;
+addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('dragstart',e=>e.preventDefault());
 /* ───────── model ───────── */
 const KINDS={app:[[1,1],[2,1],[2,2]],clock:[[4,1],[2,2],[4,2],[4,3]],wgtL:[[2,1],[2,2],[4,2]],wgtR:[[4,1],[2,2],[4,2]]};
 let items=[],dock=[],pages=1,cur=0,pxv=0,ROWS=6,theme='dark',clockIt=null,dragBox=null;
