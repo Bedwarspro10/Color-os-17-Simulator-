@@ -97,4 +97,70 @@ z.addEventListener('pointerup',up);z.addEventListener('pointercancel',up);
 let cy=null;cc.addEventListener('pointerdown',e=>{if(e.target===cc)cy=e.clientY});
 cc.addEventListener('pointermove',e=>{if(cy!=null&&(cy-e.clientY)/sc()>50){cy=null;close()}});cc.addEventListener('pointerup',()=>cy=null);
 addEventListener('keydown',e=>{if(e.key==='c'||e.key==='C')OUI.ccOpen?close():OUI.state==='home'&&open()});
+/* ===== TORCH PANEL: ColorOS 17 torch UI + OEM shader (flashlight_coe.coz, unmodified) — drag = intensity (vertical) / spread (horizontal) ===== */
+(()=>{
+const tl=cc.querySelectorAll('.tile')[1];if(!tl)return;
+const NS='http://www.w3.org/2000/svg';
+const dots=(()=>{let o='';const R=290.7,cx=156,cy=369.9,a=23.2*Math.PI/180;for(let i=0;i<21;i++){const t=-a+2*a*i/20;o+=`<circle cx="${(cx+R*Math.sin(t)).toFixed(2)}" cy="${(cy-R*Math.cos(t)).toFixed(2)}" r="1.7"/>`}return o})();
+const tp=document.createElement('div');tp.id='torch';
+tp.innerHTML=`<div class="tlabel">Torch: on</div><div class="tcard"><canvas></canvas><svg class="tdots" viewBox="0 0 312 452">${dots}</svg>
+<svg class="tico" viewBox="0 0 60 60"><defs><linearGradient id="tsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f4f4f6"/><stop offset="1" stop-color="#c9c9ce"/></linearGradient></defs>
+<path fill="url(#tsh)" d="M42.365,10.499C42.924,10.499 43.204,10.499 43.429,10.627C43.614,10.731 43.786,10.931 43.862,11.129C43.955,11.371 43.918,11.619 43.843,12.116C43.376,15.243 41.876,18.032 39.7,20.124C39.027,20.771 38.689,21.095 38.53,21.347C38.363,21.61 38.296,21.769 38.221,22.071C38.15,22.361 38.15,22.718 38.15,23.431V51.164C38.15,53.09 38.15,54.054 37.775,54.789C37.445,55.436 36.919,55.961 36.272,56.291C35.536,56.666 34.574,56.666 32.648,56.666H27.651C25.725,56.666 24.763,56.666 24.027,56.291C23.38,55.961 22.854,55.436 22.524,54.789C22.149,54.054 22.15,53.09 22.15,51.164V23.706C22.15,22.971 22.15,22.603 22.075,22.307C21.996,21.996 21.926,21.834 21.751,21.566C21.583,21.31 21.228,20.983 20.519,20.33C18.224,18.217 16.638,15.347 16.155,12.116C16.081,11.619 16.043,11.371 16.136,11.129C16.212,10.931 16.385,10.731 16.569,10.627C16.794,10.499 17.074,10.499 17.633,10.499H42.365ZM30.001,22.666C27.608,22.666 25.667,24.606 25.667,26.999V35.666C25.667,38.059 27.607,39.999 30.001,39.999C32.394,39.999 34.334,38.059 34.334,35.666V26.999C34.333,24.606 32.393,22.666 30.001,22.666ZM40.438,3.333C41.466,3.333 41.981,3.333 42.392,3.484C43.066,3.733 43.599,4.265 43.847,4.939C43.999,5.351 43.999,5.866 43.999,6.895V7.261C43.999,7.811 43.998,8.087 43.891,8.297C43.797,8.481 43.647,8.631 43.463,8.726C43.252,8.833 42.977,8.833 42.426,8.833H17.571C17.021,8.833 16.745,8.833 16.535,8.726C16.35,8.631 16.2,8.481 16.106,8.297C15.999,8.087 15.999,7.811 15.999,7.261V6.895C15.999,5.866 15.998,5.351 16.15,4.939C16.399,4.265 16.931,3.733 17.605,3.484C18.016,3.333 18.531,3.333 19.56,3.333H40.438Z"/>
+<path fill="#000" d="M30,24.333L30,24.333A2.667,2.667 0,0 1,32.667 27L32.667,30.333A2.667,2.667 0,0 1,30 33L30,33A2.667,2.667 0,0 1,27.333 30.333L27.333,27A2.667,2.667 0,0 1,30 24.333z"/><circle cx="30" cy="27.333" r="1" fill="#ff7700"/></svg></div>`;
+cc.after(tp);
+const card=tp.querySelector('.tcard'),canvas=tp.querySelector('canvas');
+let eng=null,raf=0,vp=1,hp=.5,isOpen=false;
+/* --- .coz loader + bezier/key evaluation: same logic as the standalone shader test --- */
+async function loadCoz(url){const res=await fetch(url);if(!res.ok)throw new Error('HTTP '+res.status);const buf=await res.arrayBuffer();const view=new DataView(buf),bytes=new Uint8Array(buf),dec=new TextDecoder('utf-8');let pos=0;
+ while(pos<=bytes.length-46){if(view.getUint32(pos,true)===0x02014b50){const method=view.getUint16(pos+10,true),cSize=view.getUint32(pos+20,true),nl=view.getUint16(pos+28,true),el=view.getUint16(pos+30,true),cl=view.getUint16(pos+32,true),lo=view.getUint32(pos+42,true),name=dec.decode(bytes.subarray(pos+46,pos+46+nl));
+  if(name==='data'||name.endsWith('/data')){const ln=view.getUint16(lo+26,true),le=view.getUint16(lo+28,true),ds=lo+30+ln+le,pl=bytes.subarray(ds,ds+cSize);let out;
+   if(method===0)out=pl;else if(method===8){const d=new DecompressionStream('deflate-raw'),w=d.writable.getWriter();w.write(pl);w.close();out=new Uint8Array(await new Response(d.readable).arrayBuffer())}else throw new Error('compression '+method);
+   let t=dec.decode(out).replace(/\0/g,'').trim();if(t.startsWith('CO'))t=t.slice(2);if(t.startsWith('{'))return JSON.parse(t);return JSON.parse(atob(t.replace(/[^A-Za-z0-9+/=]/g,'')))}
+  pos+=46+nl+el+cl}else pos++}
+ throw new Error('data entry not found')}
+function bez(x1,y1,x2,y2,t){if(t<=0)return 0;if(t>=1)return 1;const sx=u=>3*(1-u)*(1-u)*u*x1+3*(1-u)*u*u*x2+u*u*u,sy=u=>3*(1-u)*(1-u)*u*y1+3*(1-u)*u*u*y2+u*u*u;let lo=0,hi=1,u=t;for(let i=0;i<16;i++){u=.5*(lo+hi);if(sx(u)<t)lo=u;else hi=u}return sy(u)}
+function evalKeys(k,t){if(!k||!k.length)return 0;const f=k.at(0),l=k.at(-1);if(t<=f.time)return f.value;if(t>=l.time)return l.value;for(let i=0;i<k.length-1;i++){const a=k.at(i),b=k.at(i+1);if(t>=a.time&&t<=b.time){const r=(t-a.time)/Math.max(b.time-a.time,1e-6),bz=a.bezier,e=bz?bez(bz.at(0),bz.at(1),bz.at(2),bz.at(3),r):bez(.33,0,.67,1,r);return a.value+(b.value-a.value)*e}}return l.value}
+function prog(gl,vs,fs){const c=(ty,src)=>{const s=gl.createShader(ty);gl.shaderSource(s,src.trim());gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};const p=gl.createProgram();gl.attachShader(p,c(gl.VERTEX_SHADER,vs));gl.attachShader(p,c(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p}
+async function init(){
+ const scene=await loadCoz('assets/flashlight_coe.coz'),layer=scene.layers.at(0),pass=layer.render.at(0);
+ const sc=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s'))||1,dpr=Math.min((window.devicePixelRatio||1)*sc,3);
+ canvas.width=Math.round(card.offsetWidth*dpr);canvas.height=Math.round(card.offsetHeight*dpr);
+ const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:true});if(!gl)throw new Error('WebGL2 not supported');
+ const pr=prog(gl,pass.vs,pass.fs);gl.useProgram(pr);
+ const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,Float32Array.of(-1,-1,0,1,1,-1,1,1,-1,1,0,0,1,1,1,0),gl.STATIC_DRAW);
+ const pl=gl.getAttribLocation(pr,'a_position'),ul=gl.getAttribLocation(pr,'a_texCoord');gl.enableVertexAttribArray(pl);gl.vertexAttribPointer(pl,2,gl.FLOAT,false,16,0);if(ul!==-1){gl.enableVertexAttribArray(ul);gl.vertexAttribPointer(ul,2,gl.FLOAT,false,16,8)}
+ gl.enable(gl.BLEND);gl.blendEquationSeparate(layer.blendEquation||gl.FUNC_ADD,layer.blendEquationA||layer.blendEquation||gl.FUNC_ADD);
+ gl.blendFuncSeparate(layer.blendSfactor??gl.ONE,layer.blendDfactor??gl.ONE,layer.blendSfactorA??gl.ONE,layer.blendDfactorA??gl.ONE_MINUS_SRC_ALPHA);
+ const state={},locs={};for(const u of pass.uniforms){locs[u.uniformName]=gl.getUniformLocation(pr,u.uniformName);if(u.type==='float')state[u.uniformName]=u.value;else if(u.type==='Vec2')state[u.uniformName]=Float32Array.of(u.x,u.y);else if(u.type==='Vec3')state[u.uniformName]=Float32Array.of(u.x,u.y,u.z);else if(u.type==='Vec4')state[u.uniformName]=Float32Array.of(u.x,u.y,u.z,u.w)}
+ const anims={};for(const a of layer.animators)anims[a.name]=a.animLines;
+ const run=(n,p)=>{const ls=anims[n];if(!ls)return;for(const l of ls){if(l.type==='float'&&l.animKeys.value)state[l.name]=evalKeys(l.animKeys.value,p);else if(l.type==='Vec3'){const c=state[l.name]?Float32Array.from(state[l.name]):new Float32Array(3);if(l.animKeys.x)c[0]=evalKeys(l.animKeys.x,p);if(l.animKeys.y)c[1]=evalKeys(l.animKeys.y,p);if(l.animKeys.z)c[2]=evalKeys(l.animKeys.z,p);state[l.name]=c}}};
+ /* shader units are authored for a 1080px-wide screen: scale by the phone screen width (card is 87% of it) */
+ const ratio=360*dpr/1080,density=ratio*3,t0=performance.now();
+ eng={frame(now){const sv=vp,sh=hp;run('horizontal',sh);run('vertical',sv);
+  state.u_resolution=Float32Array.of(canvas.width,canvas.height);state.u_density=density;state.u_time=((now-t0)*.001)%100;state.uFlashPos=Float32Array.of(0,-325*ratio);
+  gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  for(const u of pass.uniforms){const loc=locs[u.uniformName],v=state[u.uniformName];if(!loc||v===undefined)continue;if(u.type==='float')gl.uniform1f(loc,v);else if(u.type==='Vec2')gl.uniform2fv(loc,v);else if(u.type==='Vec3')gl.uniform3fv(loc,v);else if(u.type==='Vec4')gl.uniform4fv(loc,v)}
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}}
+function loop(now){if(!isOpen||!eng)return;eng.frame(now);raf=requestAnimationFrame(loop)}
+let initP=null;
+function show(){if(isOpen)return;isOpen=true;OUI.torchOpen=true;if(OUI.closeCC)OUI.closeCC();tp.classList.add('open');
+ (initP=initP||init().catch(e=>{console.error('torch shader:',e);initP=null})).then(()=>{if(isOpen&&eng){cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}})}
+function hide(){if(!isOpen)return;isOpen=false;OUI.torchOpen=false;tp.classList.remove('open');setTimeout(()=>{if(!isOpen)cancelAnimationFrame(raf)},400)}
+OUI.openTorch=show;OUI.closeTorch=hide;
+/* drag on the card = intensity (vertical) + beam spread (horizontal), exactly like the test */
+let drag=false;const setFrom=e=>{const r=card.getBoundingClientRect();hp=Math.min(Math.max((e.clientX-r.left)/r.width,0),1);vp=Math.min(Math.max((r.bottom-e.clientY)/r.height,0),1)};
+card.addEventListener('pointerdown',e=>{drag=true;card.setPointerCapture(e.pointerId);setFrom(e);e.stopPropagation()});
+card.addEventListener('pointermove',e=>{if(drag)setFrom(e)});card.addEventListener('pointerup',()=>drag=false);card.addEventListener('pointercancel',()=>drag=false);
+/* tap outside the card = dismiss panel (torch stays on) */
+tp.addEventListener('pointerdown',e=>{if(!card.contains(e.target))hide()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen)hide()});
+/* torch tile: tap on → panel; tap off → panel closes; long-press while on → reopen panel */
+let lp=0,lpd=false;
+tl.addEventListener('pointerdown',()=>{lpd=false;clearTimeout(lp);lp=setTimeout(()=>{if(tl.classList.contains('on')){lpd=true;show()}},450)});
+['pointerup','pointercancel','pointerleave'].forEach(n=>tl.addEventListener(n,()=>clearTimeout(lp)));
+tl.addEventListener('click',e=>{if(lpd){lpd=false;e.stopImmediatePropagation();e.preventDefault()}},true);
+tl.addEventListener('click',()=>{tl.classList.contains('on')?show():hide()});
+/* pulling the CC down while the panel is open dismisses the panel instead */
+$('#ccZone').addEventListener('pointerdown',e=>{if(isOpen){e.stopImmediatePropagation();hide()}},true);
+})();
 })();
