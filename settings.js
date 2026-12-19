@@ -260,7 +260,7 @@ function applyTheme(){
 function refresh(){
   BIND=BIND.filter(e=>e.isConnected);BIND.forEach(e=>{e.textContent=e._f()});
   if(!root)return;
-  root.querySelectorAll('.sw[data-k]').forEach(e=>e.classList.toggle('on',!!S[e.dataset.k]));
+  root.querySelectorAll('.st-sw[data-k]').forEach(e=>e.classList.toggle('on',!!S[e.dataset.k]));
   root.querySelectorAll('.rd[data-k]').forEach(e=>e.classList.toggle('on',S[e.dataset.k]===e.dataset.v));
   root.querySelectorAll('.slw[data-k]').forEach(e=>{const v=S[e.dataset.k];e.querySelector('.slf').style.width=v+'%';e.querySelector('em').textContent=v+'%'});
   root.querySelectorAll('.thm').forEach(e=>e.classList.toggle('on',(e.dataset.v==='d')===!!S.dark));
@@ -290,15 +290,15 @@ function row(it){
   const m=el('div','rl','<div class="lb"></div>');bind(m.firstChild,it.label);
   if(it.sub!=null){const s=el('div','rs');bind(s,it.sub);m.append(s)}
   r.append(m);
-  if(it.t==='sw'){const s=el('i','sw');s.dataset.k=it.key;r.append(s);r.onclick=()=>set(it.key,!S[it.key])}
+  if(it.t==='sw'){const s=el('i','st-sw');s.dataset.k=it.key;r.append(s);r.onclick=()=>set(it.key,!S[it.key])}
   else if(it.t==='link'){
-    if(it.val!=null){const v=el('span','rv');bind(v,it.val);r.append(v)}
+    if(it.val!=null){const v=el('span','st-rv');bind(v,it.val);r.append(v)}
     r.insertAdjacentHTML('beforeend',CH);
     r.onclick=()=>{if(it.to&&PG[it.to])push(it.to);else toast('Not available in simulator')}}
-  else if(it.t==='pick'){const v=el('span','rv');bind(v,()=>S[it.key]);r.append(v);r.insertAdjacentHTML('beforeend',CH);
+  else if(it.t==='pick'){const v=el('span','st-rv');bind(v,()=>S[it.key]);r.append(v);r.insertAdjacentHTML('beforeend',CH);
     r.onclick=()=>sheet(it.label,it.opts,S[it.key],o=>set(it.key,o))}
   else if(it.t==='rd'){r.classList.add('rd');r.dataset.k=it.key;r.dataset.v=it.value;r.insertAdjacentHTML('beforeend',CK);r.onclick=()=>set(it.key,it.value)}
-  else if(it.t==='val'){r.classList.add('static');const v=el('span','rv');bind(v,it.val);v.style.maxWidth='60%';r.append(v)}
+  else if(it.t==='val'){r.classList.add('static');const v=el('span','st-rv');bind(v,it.val);v.style.maxWidth='60%';r.append(v)}
   return r;
 }
 function netRow(it,r){
