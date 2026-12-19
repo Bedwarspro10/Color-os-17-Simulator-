@@ -74,3 +74,7 @@ body.framed #pwr{display:block}
 #screen.cc-open #lClock,#screen.cc-open #lDate{opacity:0}
 #lClock,#lDate{transition-property:top,width,height,margin-left,font-size,opacity,transform}
 #dateLine,#bigClock{display:none}
+
+/* centre without transform (rv reveal overrides transform) */
+#xiaobu{left:0;right:0;margin:0 auto;width:fit-content;transform:none}
+#pdots{left:0;right:0;margin:0 auto;width:fit-content;transform:none}
