@@ -18,3 +18,7 @@ xcircle:`<svg viewBox="0 0 100 100"><defs>${G('c2','#7be86a','#22b94a')}</defs><
 xplay:`<svg viewBox="0 0 100 100"><defs>${G('c3','#ff6a5c','#ff2d55')}</defs><rect width="100" height="100" fill="url(#c3)"/><path d="M40 30v40l32-20z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/></svg>`,
 xcube:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#26292f"/><path d="M50 22l26 15v30L50 82 24 67V37z" fill="#2fcf6b"/><path d="M50 22l26 15-26 15-26-15z" fill="#7cf0a2"/><path d="M50 52v30L24 67V37z" fill="#1fa653"/><path d="M50 40l12 7v14l-12 7-12-7V47z" fill="#26292f"/></svg>`
 };
+
+/* real icon artwork supplied by the user */
+const IMG=n=>`<img src="assets/${n}.png" alt="" draggable="false">`;
+Object.assign(ICONS,{settings:IMG('settings'),phone:IMG('phone'),messages:IMG('messages'),gallery:IMG('gallery'),weather:IMG('weather'),calc:IMG('calc'),shot:IMG('shot')});

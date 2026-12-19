@@ -1,0 +1,59 @@
+/* ---- state machine: [data-state] = aod | lock | home ---- */
+#screen{transition:background-color .6s}
+#screen[data-state=aod]{background:#000}
+#wallpaper{object-fit:cover;transition:opacity .9s var(--ease),transform 1.2s cubic-bezier(.22,1,.36,1),filter .9s var(--ease);will-change:transform,filter}
+[data-state=aod] #wallpaper{opacity:0;transform:scale(1.4);filter:blur(18px)}
+[data-state=lock] #wallpaper,[data-state=home] #wallpaper{opacity:1;transform:none;filter:none}
+[data-state=aod] #status,[data-state=aod] #handleZone{opacity:0;pointer-events:none}
+#handleZone{transition:opacity .5s}
+
+/* lock layer (also hosts the AOD clock) */
+#lock{position:absolute;inset:0;z-index:25;transition:opacity .55s var(--ease),transform .7s cubic-bezier(.22,1,.36,1),filter .55s var(--ease);touch-action:none}
+[data-state=home] #lock{opacity:0;transform:translateY(-70px) scale(1.06);filter:blur(12px);pointer-events:none}
+#lBar{position:absolute;left:50%;margin-left:-85px;width:170px;height:4px;border-radius:2px;top:84px;background:rgba(255,255,255,.4);transition:top 1s cubic-bezier(.22,1,.36,1),background .8s,width 1s,margin-left 1s}
+#lClock{position:absolute;left:50%;margin-left:-155px;width:310px;height:330px;top:118px;
+  --so:11px;--si:7px;--col:rgba(255,255,255,.62);
+  transition:top 1s cubic-bezier(.22,1,.36,1),width 1s cubic-bezier(.22,1,.36,1),height 1s cubic-bezier(.22,1,.36,1),margin-left 1s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 4px 18px rgba(60,30,140,.35))}
+#lClock svg{width:100%;height:100%;overflow:visible;display:block}
+#lClock .so{stroke-width:var(--so);transition:stroke-width 1s cubic-bezier(.22,1,.36,1),stroke .8s}
+#lClock .si{stroke-width:var(--si);transition:stroke-width 1s cubic-bezier(.22,1,.36,1)}
+#lClock .sf{stroke-width:var(--si);stroke:rgba(255,255,255,.1)}
+#lClock path,#lClock rect,#lClock ellipse,#lClock circle{vector-effect:non-scaling-stroke}
+#lClock .co{fill:#fff;stroke:none;vector-effect:none}
+[data-state=aod] #lBar{top:139px;background:rgba(200,204,216,.55);width:104px;margin-left:-52px}
+[data-state=aod] #lClock{top:160px;width:146px;height:155px;margin-left:-73px;--so:4px;--si:.01px;--col:#dcdfe8;filter:none}
+[data-state=aod] #lClock .sf{opacity:0}
+.lkbtn{position:absolute;bottom:46px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 0 0 .6px rgba(255,255,255,.3);transition:opacity .5s .2s,transform .6s cubic-bezier(.22,1,.36,1) .2s;display:flex;align-items:center;justify-content:center}
+.lkbtn.l{left:40px}.lkbtn.r{right:40px}
+.lkbtn svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[data-state=aod] .lkbtn{opacity:0;transform:scale(.6);transition-delay:0s}
+
+/* home reveal (staggered, from blur) */
+#home{pointer-events:none}
+[data-state=home] #home{pointer-events:auto}
+#pgClock,#widgets,#grid,#grid2{translate:var(--px,0px) 0}
+#grid2{position:absolute;top:calc(468px - var(--k)*.8);left:6px;right:6px;display:grid;grid-template-columns:repeat(4,87px);row-gap:21px;translate:calc(360px + var(--px,0px)) 0}
+#pgClock{position:absolute;inset:0;pointer-events:none}
+#home.snap #pgClock,#home.snap #widgets,#home.snap #grid,#home.snap #grid2{transition:translate .5s cubic-bezier(.22,1,.36,1)}
+#home .rv{opacity:0;transform:scale(.7) translateY(16px);filter:blur(10px);transition:opacity .3s,transform .4s,filter .3s}
+[data-state=home] #home .rv{opacity:1;transform:none;filter:none;
+  transition:opacity .55s var(--ease) calc(var(--d,0)*1ms + 140ms),transform .85s cubic-bezier(.2,1.1,.3,1) calc(var(--d,0)*1ms + 140ms),filter .6s var(--ease) calc(var(--d,0)*1ms + 140ms)}
+#pdots{position:absolute;bottom:166px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+#pdots i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.4);transition:all .3s}
+#pdots i.on{background:#fff;width:14px;border-radius:3px}
+#xiaobu{bottom:134px}
+
+/* app window (clip-path morph) */
+.appwin{inset:0;width:auto;height:auto;left:0;top:0;border-radius:0;transition:none;will-change:clip-path,transform}
+.appwin .splash{position:absolute;margin:0}
+.appwin .inner{opacity:1;transition:none;padding-top:260px}
+.appwin .inner.dk{color:#fff}.appwin .inner.dk p{color:#9aa0b3}
+.appwin .iconfill{display:none}
+
+/* desktop power button */
+#pwr{display:none;position:absolute;right:-13px;top:200px;width:4px;height:74px;border-radius:2px;background:linear-gradient(90deg,#8b8da0,#d7d9e6);cursor:pointer}
+body.framed #pwr{display:block}
+#pwr:active{transform:translateX(-1px)}
+
+.ico img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#pdots{transition:opacity .4s}#screen:not([data-state=home]) #pdots{opacity:0}
