@@ -26,7 +26,7 @@ DOCK.forEach(id=>$('#dock').append(mk(id,'')));
 /* clock + date */
 function tick(){
   const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-  $('#sbClock').textContent=hm;$('#bigClock').textContent=hm;
+  $('#sbClock').textContent=(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0');$('#bigClock').textContent=hm;
   let lunar='';
   if(LANG==='zh'){try{
     const p=Object.fromEntries(new Intl.DateTimeFormat('zh-u-ca-chinese',{month:'long',day:'numeric'}).formatToParts(d).map(x=>[x.type,x.value]));
@@ -44,7 +44,7 @@ const root=document.documentElement,W=360;
 function fit(){
   const vw=innerWidth,vh=innerHeight,mobile=vw<=520||matchMedia('(display-mode: standalone)').matches&&vw<=700;
   document.body.classList.toggle('framed',!mobile);
-  if(mobile){const s=vw/W;root.style.setProperty('--s',s);const H=Math.max(700,Math.min(900,vh/s));root.style.setProperty('--H',H+'px');root.style.setProperty('--k',Math.max(0,840-H)+'px');}
+  if(mobile){let s=vw/W,H=vh/s;if(H<740){s=vh/740;H=740}H=Math.min(900,H);root.style.setProperty('--s',s);root.style.setProperty('--H',H+'px');root.style.setProperty('--k',Math.max(0,840-H)+'px');}
   else{const H=840,s=Math.min((vh-60)/H,1.2);root.style.setProperty('--H',H+'px');root.style.setProperty('--k','0px');root.style.setProperty('--s',s)}
 }
 addEventListener('resize',fit);fit();
