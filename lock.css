@@ -12,12 +12,12 @@
 [data-state=home] #lock{opacity:0;transform:translateY(-70px) scale(1.06);filter:blur(12px);pointer-events:none}
 #lBar{position:absolute;left:50%;margin-left:-85px;width:170px;height:4px;border-radius:2px;top:84px;background:rgba(255,255,255,.4);transition:top 1s cubic-bezier(.22,1,.36,1),background .8s,width 1s,margin-left 1s}
 #lClock{z-index:26;pointer-events:none;--c0:#ff6b57;position:absolute;left:50%;margin-left:-155px;width:310px;height:330px;top:118px;
-  --so:11px;--si:7px;--col:rgba(255,255,255,.62);
-  transition:top 1s cubic-bezier(.22,1,.36,1),width 1s cubic-bezier(.22,1,.36,1),height 1s cubic-bezier(.22,1,.36,1),margin-left 1s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 4px 18px rgba(60,30,140,.35))}
+  --so:16px;--si:13.4px;--col:url(#ge);--c0:url(#ge);
+  transition:top 1s cubic-bezier(.22,1,.36,1),width 1s cubic-bezier(.22,1,.36,1),height 1s cubic-bezier(.22,1,.36,1),margin-left 1s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 0 9px rgba(255,255,255,.32)) drop-shadow(0 8px 22px rgba(70,35,170,.38))}
 #lClock svg{width:100%;height:100%;overflow:visible;display:block}
 #lClock .so{stroke-width:var(--so);transition:stroke-width 1s cubic-bezier(.22,1,.36,1),stroke .8s}
 #lClock .si{stroke-width:var(--si);transition:stroke-width 1s cubic-bezier(.22,1,.36,1)}
-#lClock .sf{stroke-width:var(--si);stroke:rgba(255,255,255,.1)}
+#lClock .sf{stroke-width:var(--si);stroke:url(#gf)}
 #lClock path,#lClock rect,#lClock ellipse,#lClock circle{vector-effect:non-scaling-stroke}
 #lClock .co{fill:#fff;stroke:none;vector-effect:none}
 [data-state=aod] #lBar{top:139px;background:rgba(200,204,216,.55);width:104px;margin-left:-52px}
@@ -66,9 +66,8 @@ body.framed #pwr{display:block}
 #screen[data-state=home] #lDate{top:calc(96px - var(--k)*.4);font-size:14px;transition-duration:.75s}
 #screen[data-state=home] #lBar{opacity:0;top:70px}
 #lBar{transition:top 1s cubic-bezier(.22,1,.36,1),background .8s,width 1s,margin-left 1s,opacity .5s}
-#screen[data-state=home] #lClock{top:calc(120px - var(--k)*.4);width:122px;height:130px;margin-left:-61px;--so:5px;--si:.01px;--col:rgba(255,255,255,.94);filter:none;
+#screen[data-state=home] #lClock{top:calc(120px - var(--k)*.4);width:122px;height:130px;margin-left:-61px;--so:9px;--si:7.4px;--col:url(#ge);--c0:url(#ge);filter:drop-shadow(0 0 6px rgba(255,255,255,.28)) drop-shadow(0 4px 12px rgba(70,35,170,.3));
   transition:top .75s cubic-bezier(.3,1,.3,1),width .75s cubic-bezier(.3,1,.3,1),height .75s cubic-bezier(.3,1,.3,1),margin-left .75s cubic-bezier(.3,1,.3,1)}
-#screen[data-state=home] #lClock .sf{opacity:0}
 #screen[data-state=home] #lClock .so{transition-duration:.75s}
 #lClock .sf{transition:opacity .5s}
 #screen.cc-open #lClock,#screen.cc-open #lDate{opacity:0}
@@ -76,5 +75,10 @@ body.framed #pwr{display:block}
 #dateLine,#bigClock{display:none}
 
 /* centre without transform (rv reveal overrides transform) */
-#xiaobu{left:0;right:0;margin:0 auto;width:fit-content;transform:none}
-#pdots{left:0;right:0;margin:0 auto;width:fit-content;transform:none}
+/* true centring: use the independent `translate` property so the .rv reveal (which owns `transform`) can't cancel it */
+#xiaobu,#pdots{left:50%;right:auto;margin:0;width:auto;transform:none;translate:-50% 0}
+
+/* icons that ship with their own squircle: no extra clip / rim / background */
+.ico:has(>img.raw){border-radius:0;overflow:visible;box-shadow:none;background:none}
+.ico>img.raw{object-fit:contain;filter:drop-shadow(0 3px 5px rgba(10,5,50,.28))}
+.appwin .splash.ico:has(>img.raw){filter:none}

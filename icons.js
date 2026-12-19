@@ -21,4 +21,5 @@ xcube:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#26292f"/
 
 /* real icon artwork supplied by the user */
 const IMG=n=>`<img src="assets/${n}.png" alt="" draggable="false">`;
-Object.assign(ICONS,{settings:IMG('settings'),phone:IMG('phone'),messages:IMG('messages'),gallery:IMG('gallery'),weather:IMG('weather'),calc:IMG('calc'),shot:IMG('shot')});
+const RAW=n=>`<img class="raw" src="assets/${n}.png" alt="" draggable="false">`;
+Object.assign(ICONS,{store:RAW('playstore'),settings:RAW('settings'),phone:IMG('phone'),messages:IMG('messages'),gallery:IMG('gallery'),weather:IMG('weather'),calc:IMG('calc'),shot:IMG('shot')});

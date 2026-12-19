@@ -4,9 +4,9 @@ window.OUI=window.OUI||{state:'aod'};
 const LANG='en'; // 'zh' | 'en'
 const T={
  zh:{highlights:'亮点功能',suggest:'小布建议',useXiaobu:'用小布',wk:['周日','周一','周二','周三','周四','周五','周六'],
-  apps:{weather:'天气',calc:'计算器',shot:'截屏',store:'软件商店',games:'游戏中心',themes:'主题商店',settings:'设置',wallet:'钱包',video:'视频',notes:'便签',gallery:'相册',phone:'电话',messages:'信息',browser:'浏览器',camera:'相机'}},
+  apps:{weather:'天气',calc:'计算器',shot:'截屏',store:'Play 商店',games:'游戏中心',themes:'主题商店',settings:'设置',wallet:'钱包',video:'视频',notes:'便签',gallery:'相册',phone:'电话',messages:'信息',browser:'浏览器',camera:'相机'}},
  en:{highlights:'Highlights',suggest:'Breeno Suggests',useXiaobu:'Ask Breeno',wk:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
-  apps:{store:'App Market',games:'Game Center',themes:'Theme Store',settings:'Settings',wallet:'Wallet',video:'Videos',notes:'Notes',gallery:'Photos',phone:'Phone',messages:'Messages',browser:'Browser',camera:'Camera',weather:'Weather',calc:'Calculator',shot:'Screenshot'}}
+  apps:{store:'Play Store',games:'Game Center',themes:'Theme Store',settings:'Settings',wallet:'Wallet',video:'Videos',notes:'Notes',gallery:'Photos',phone:'Phone',messages:'Messages',browser:'Browser',camera:'Camera',weather:'Weather',calc:'Calculator',shot:'Screenshot'}}
 }[LANG];
 const $=s=>document.querySelector(s);
 const GRID=['store','games','themes','settings','wallet','video','notes','gallery'];
@@ -53,7 +53,7 @@ addEventListener('resize',fit);fit();
 const layer=$('#appLayer');let cur=null;
 const sc=()=>parseFloat(getComputedStyle(root).getPropertyValue('--s'))||1;
 const num=v=>parseFloat(getComputedStyle(root).getPropertyValue(v));
-const APPCOL={store:'#19b866',games:'#f5f6fa',themes:'#fff',settings:'#2b2e38',wallet:'#f4f5f9',video:'#fff',notes:'#ffc233',gallery:'#3d8bff',phone:'#22c065',messages:'#22c065',browser:'#fff',camera:'#1a1b20',weather:'#3d8bff',calc:'#2a2d36',shot:'#3a86ff'};
+const APPCOL={store:'#fff',games:'#f5f6fa',themes:'#fff',settings:'#2b2e38',wallet:'#f4f5f9',video:'#fff',notes:'#ffc233',gallery:'#3d8bff',phone:'#22c065',messages:'#22c065',browser:'#fff',camera:'#1a1b20',weather:'#3d8bff',calc:'#2a2d36',shot:'#3a86ff'};
 const FULL='inset(0px 0px 0px 0px round 0px)';
 const OPEN_E='cubic-bezier(.16,1,.3,1)',CLOSE_E='cubic-bezier(.32,.72,0,1)';
 function openApp(cell){

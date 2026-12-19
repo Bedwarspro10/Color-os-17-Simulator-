@@ -70,18 +70,26 @@ cc.querySelectorAll('.sl').forEach(s=>{
   s.addEventListener('pointerdown',e=>{on=true;s.setPointerCapture(e.pointerId);at(e);e.stopPropagation()});
   s.addEventListener('pointermove',e=>{if(on)at(e)});s.addEventListener('pointerup',()=>on=false);s.addEventListener('pointercancel',()=>on=false);
 });
-/* open / close with interactive drag */
-function paint(p){cc.style.opacity=p;cc.style.transform=`translateY(${(p-1)*46}px) scale(${1.05-.05*p})`;cc.style.filter=`blur(${(1-p)*14}px)`}
-function open(){OUI.ccOpen=true;cc.classList.add('anim','open');paint(1);scr.classList.add('cc-open');cc.style.transform='';cc.style.filter='';cc.style.opacity=1}
-function close(instant){OUI.ccOpen=false;scr.classList.remove('cc-open');cc.classList.remove('open');if(instant)cc.classList.remove('anim');else cc.classList.add('anim');cc.style.opacity=0;cc.style.transform='translateY(-46px) scale(1.05)';cc.style.filter='blur(14px)'}
+/* stagger: lower items start a touch later (--d is read by cc.css) */
+cc.querySelectorAll('.cc-a').forEach(e=>e.style.setProperty('--d',Math.min(.4,(parseFloat(getComputedStyle(e).top)||0)/1900).toFixed(3)));
+cc.querySelectorAll('.pg').forEach(pg=>pg.querySelectorAll('.tile').forEach((t,i)=>{const d=(.2+Math.floor(i/4)*.035+(i%4)*.012).toFixed(3);t.querySelector('.tc').style.setProperty('--d',d);t.querySelector('span').style.setProperty('--d',d)}));
+/* open / close with interactive drag — everything is driven by --p on #screen */
+let clr=0;
+const setP=v=>scr.style.setProperty('--p',v);
+function paint(p){clearTimeout(clr);scr.classList.add('ccv','ccdrag');scr.classList.remove('ccclosing');setP(p)}
+function open(){clearTimeout(clr);OUI.ccOpen=true;cc.classList.add('open');scr.classList.add('ccv','cc-open');scr.classList.remove('ccdrag','ccclosing');setP(1)}
+function close(instant){OUI.ccOpen=false;scr.classList.remove('cc-open');cc.classList.remove('open');clearTimeout(clr);
+  if(instant){scr.classList.add('ccdrag');setP(0);scr.classList.remove('ccv','ccclosing');return}
+  scr.classList.remove('ccdrag');scr.classList.add('ccclosing');setP(0);
+  clr=setTimeout(()=>scr.classList.remove('ccv','ccclosing'),480)}
 OUI.closeCC=close;OUI.openCC=open;
-OUI.ccDrag=(p,reset)=>{cc.classList.remove('anim');if(reset){cc.classList.add('anim');paint(1);cc.style.transform='';cc.style.filter='';return}paint(1-p*.9)};
+OUI.ccDrag=(p,reset)=>{if(reset){open();return}paint(1-p*.9)};
 close(true);
 /* pull down from the top edge */
 const z=$('#ccZone');let y0=null,p=0;const sc=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s'))||1;
-z.addEventListener('pointerdown',e=>{if(OUI.state!=='home'||(OUI.hasApp&&OUI.hasApp()))return;y0=e.clientY;p=0;z.setPointerCapture(e.pointerId);cc.classList.remove('anim')});
+z.addEventListener('pointerdown',e=>{if(OUI.state!=='home'||(OUI.hasApp&&OUI.hasApp()))return;y0=e.clientY;p=0;z.setPointerCapture(e.pointerId)});
 z.addEventListener('pointermove',e=>{if(y0==null)return;p=Math.max(0,Math.min(1,(e.clientY-y0)/sc()/260));paint(p)});
-const up=()=>{if(y0==null)return;y0=null;cc.classList.add('anim');if(p>.28)open();else close()};
+const up=()=>{if(y0==null)return;y0=null;if(p>.28)open();else close()};
 z.addEventListener('pointerup',up);z.addEventListener('pointercancel',up);
 /* swipe up on empty CC background to close */
 let cy=null;cc.addEventListener('pointerdown',e=>{if(e.target===cc)cy=e.clientY});

@@ -14,7 +14,7 @@ function clockSVG(t){
   const g=(ch)=>{const s=`<g transform="translate(${x} 0) scale(${SX} 1)">${DIG[ch]}</g>`;x+=GW+GAP;return s};
   A=g(a);B=g(b);x+=CW+GAP;B+=g(c)+g(d);
   const W=x-GAP,def=(id,gl)=>`<g id="${id}" stroke-linecap="round" stroke-linejoin="round" fill="none">${gl}</g>`;
-  return `<svg viewBox="-2 -4 ${W+4} 108" preserveAspectRatio="xMidYMid meet"><defs>${def('gA',A)}${def('gB',B)}
+  return `<svg viewBox="-2 -4 ${W+4} 108" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="ge" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity=".8"/></linearGradient><linearGradient id="gf" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".3"/></linearGradient>${def('gA',A)}${def('gB',B)}
    <mask id="cmask" maskUnits="userSpaceOnUse" x="-10" y="-10" width="${W+20}" height="130"><use href="#gA" class="so" stroke="#fff"/><use href="#gB" class="so" stroke="#fff"/><use href="#gA" class="si" stroke="#000"/><use href="#gB" class="si" stroke="#000"/></mask></defs>
    <g mask="url(#cmask)"><use href="#gA" class="so" style="stroke:var(--c0)"/><use href="#gB" class="so" style="stroke:var(--col)"/></g><use href="#gA" class="sf"/><use href="#gB" class="sf"/>
    <g style="fill:var(--col)">${[36,64].map(y=>`<circle cx="${(GW*2+GAP*2)+CW/2}" cy="${y}" r="3.2"/>`).join('')}</g></svg>`;

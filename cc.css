@@ -1,12 +1,13 @@
 /* Control Centre — geometry measured from the supplied screenshot (640px → 360dp, ×0.5625) */
 #ccZone{position:absolute;left:0;right:0;top:0;height:22px;z-index:70;touch-action:none}
 #screen:not([data-state=home]) #ccZone{pointer-events:none}
-#cc{position:absolute;inset:0;z-index:35;opacity:0;pointer-events:none;background:rgba(6,9,20,.6);-webkit-backdrop-filter:blur(36px) saturate(1.3);backdrop-filter:blur(36px) saturate(1.3);color:#fff;touch-action:none;will-change:opacity,transform}
+#cc{position:absolute;inset:0;z-index:35;pointer-events:none;color:#fff;touch-action:none}
 #cc.open{pointer-events:auto}
-#cc.anim{transition:opacity .45s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1),filter .45s}
 #screen.cc-open #status{opacity:0}
 .cc-a{position:absolute}
-.glassb{background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1px 6px rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.glassb,.sl,.tile .tc{background:linear-gradient(150deg,rgba(255,255,255,.27) 0%,rgba(255,255,255,.13) 45%,rgba(255,255,255,.2) 100%);
+  -webkit-backdrop-filter:blur(26px) saturate(1.7) brightness(1.1);backdrop-filter:blur(26px) saturate(1.7) brightness(1.1);
+  box-shadow:inset 0 0 0 .8px rgba(255,255,255,.2),inset 1.2px 1.6px 1px -.6px rgba(255,255,255,.7),inset -1.2px -1.6px 1.5px -.8px rgba(255,255,255,.35),inset 0 0 16px rgba(255,255,255,.08),0 10px 26px rgba(12,6,45,.14)}
 .ccbtn{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;top:38px}
 .ccbtn svg,.ic2 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ccbtn.e{left:38px}.ccbtn.g{right:38px}
@@ -16,7 +17,7 @@
 #ccStat .bt{width:30px;height:12px;border-radius:4px;background:rgba(255,255,255,.55);color:#222;font-weight:700;font-size:9px;display:flex;align-items:center;justify-content:center}
 .pill{height:59px;border-radius:30px;display:flex;align-items:center;padding:0 8px;gap:10px;cursor:pointer;transition:transform .25s cubic-bezier(.2,1,.3,1)}
 .pill:active{transform:scale(.97)}
-.pill .ci{width:35px;height:35px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex:none;transition:background .3s,color .3s}
+.pill .ci{width:35px;height:35px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;flex:none;transition:background .3s,color .3s}
 .pill .ci svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pill.on .ci{background:#fff;color:var(--c,#2563ff)}
 .pill b{font-weight:500;font-size:14px;line-height:15px;display:block}
@@ -32,9 +33,9 @@
 #media .ctl{position:absolute;left:0;right:0;bottom:11px;display:flex;justify-content:space-around;align-items:center;padding:0 12px}
 #media .ctl svg{width:20px;height:20px;fill:#fff;stroke:none}
 #media .ctl svg:nth-child(odd){opacity:.35}
-.sl{top:209px;width:60px;height:134px;border-radius:30px;overflow:hidden;touch-action:none;cursor:ns-resize;background:linear-gradient(180deg,rgba(40,56,84,.75),rgba(30,44,70,.75));box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.sl{top:209px;width:60px;height:134px;border-radius:30px;overflow:hidden;touch-action:none;cursor:ns-resize}
 #sl1{left:187px}#sl2{left:263px}
-.sl .f{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#eaf9ff,#d9f3fb)}
+.sl .f{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(240,246,255,.9));box-shadow:0 0 14px rgba(255,255,255,.35)}
 .sl .ic2{position:absolute;left:0;right:0;bottom:11px;display:flex;justify-content:center}
 .sl .ic2 svg{width:20px;height:20px;stroke:none}
 #sl1 .ic2{color:#ffb020}#sl2 .ic2{color:#2f63ff}
@@ -44,11 +45,11 @@
 #pRing .rg svg{width:19px;height:19px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #pRing .rg.v svg,#pRing .rg.m svg{fill:none}
 #tiles{left:29px;top:439px;width:302px;height:290px;overflow:hidden}
-#tiles .pg{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:91px;transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .4s}
-#tiles .pg2{transform:translateX(100%);opacity:0}
-#tiles.p2 .pg1{transform:translateX(-100%);opacity:0}#tiles.p2 .pg2{transform:none;opacity:1}
+#tiles .pg{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:91px;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+#tiles .pg2{transform:translateX(100%)}
+#tiles.p2 .pg1{transform:translateX(-100%)}#tiles.p2 .pg2{transform:none}
 .tile{display:flex;flex-direction:column;align-items:center;cursor:pointer}
-.tile .tc{width:61px;height:61px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;transition:background .3s,color .3s,transform .25s cubic-bezier(.2,1,.3,1);background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.07));box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1px 6px rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tile .tc{width:61px;height:61px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;transition:background .3s,color .3s,transform .25s cubic-bezier(.2,1,.3,1);}
 .tile:active .tc{transform:scale(.92)}
 .tile .tc svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tile.on .tc{background:#fff;color:var(--c,#222);box-shadow:0 2px 12px rgba(255,255,255,.2)}
@@ -58,3 +59,19 @@
 #cDots{left:0;right:0;top:712px;display:flex;justify-content:center;gap:9px}
 #cDots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35);cursor:pointer}
 #cDots i.on{background:#fff}
+
+/* ===== open/close driven by one registered variable --p (0 closed … 1 open) =====
+   The real screen behind (wallpaper + home) is what gets blurred; #cc itself has no
+   filter/opacity/tint, so every glass piece blurs the live blurred screen under it. */
+@property --p{syntax:'<number>';inherits:true;initial-value:0}
+#screen{--p:0;transition:background-color .6s,--p .62s cubic-bezier(.22,1,.36,1)}
+#screen.ccclosing{transition:background-color .6s,--p .42s cubic-bezier(.4,.05,.2,1)}
+#screen.ccdrag{transition:background-color .6s}
+
+#screen[data-state=home] #wallpaper{filter:blur(calc(var(--p)*30px)) brightness(calc(1 - var(--p)*.18)) saturate(calc(1 + var(--p)*.25));scale:calc(1 + var(--p)*.12);
+  transition:opacity .9s var(--ease),transform 1.2s cubic-bezier(.22,1,.36,1)}
+#screen.ccv #home{filter:blur(calc(var(--p)*24px));scale:calc(1 + var(--p)*.05);opacity:calc(1 - var(--p)*.35);transition:none}
+#screen.ccv #lClock,#screen.ccv #lDate{opacity:calc(1 - var(--p)*2.2);transition:none}
+#screen.ccv #handleZone{z-index:80}
+
+.cc-a,.tile .tc,.tile span{--q:clamp(0,calc((var(--p) - var(--d,0))/(1 - var(--d,0))),1);opacity:var(--q);translate:0 calc((1 - var(--q))*-26px);scale:calc(.9 + .1*var(--q))}
