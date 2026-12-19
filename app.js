@@ -44,50 +44,47 @@ function fit(){
 }
 addEventListener('resize',fit);fit();
 
-/* app open / close — WAAPI, clip-path morph from the icon */
+/* app open / close — one spring drives everything: [open progress 0..100, gesture-shrink 0..100]
+   the window grows out of the icon (rounded clip), the icon glides to centre while the content fades in,
+   and the home recedes with a cheap scale+dim (no blur) so it stays smooth. Fully interruptible. */
 const layer=$('#appLayer');let cur=null;
 const sc=()=>parseFloat(getComputedStyle(root).getPropertyValue('--s'))||1;
 const num=v=>parseFloat(getComputedStyle(root).getPropertyValue(v));
 const APPCOL={store:'#fff',games:'#f5f6fa',themes:'#fff',settings:'#2b2e38',wallet:'#f4f5f9',video:'#fff',notes:'#ffc233',gallery:'#3d8bff',phone:'#22c065',messages:'#22c065',browser:'#fff',camera:'#1a1b20',weather:'#3d8bff',calc:'#2a2d36',shot:'#3a86ff'};
-const FULL='inset(0px 0px 0px 0px round 0px)';
-const OPEN_E='cubic-bezier(.16,1,.3,1)',CLOSE_E='cubic-bezier(.32,.72,0,1)';
 const scr=$('#screen');
-const OPEN_E2='cubic-bezier(.22,.92,.2,1)',CLOSE_E2='cubic-bezier(.3,.85,.25,1)';
-function bgTo(v,dur){scr.style.setProperty('--apd',dur+'s');scr.style.setProperty('--ap',v)}
-let bgT=0;
+const cl01=v=>Math.max(0,Math.min(1,v));
+function paint(win,p){
+  const G=win._g,q=Math.min(1.05,Math.max(0,p[0]/100)),gg=cl01(p[1]/100),k=Math.max(0,1-q),qq=cl01(q);
+  win.style.clipPath=`inset(${G.y*k}px ${(G.Wd-G.x-G.w)*k}px ${(G.Hd-G.y-G.h)*k}px ${G.x*k}px round ${G.rad*k+G.devRad*(1-k)+gg*34}px)`;
+  win.style.transform=gg?`translateY(${-gg*34}px) scale(${1-gg*.24})`:'';
+  /* icon glides from its home position to the centre while growing, then hands over to the content */
+  const dx=(G.Wd/2-(G.x+G.w/2))*qq,dy=(G.cy-(G.y+G.h/2))*qq,s=1+(G.big/G.w-1)*qq;
+  win._sp_el.style.transform=`translate(${dx}px,${dy}px) scale(${s})`;
+  win._sp_el.style.opacity=1-cl01((qq-.8)/.18);win._bi.style.opacity=cl01((qq-.8)/.18);
+  win._in.style.opacity=cl01((qq-.42)/.38);win._in.style.transform=`scale(${.92+.08*cl01((qq-.42)/.5)})`;
+  scr.style.setProperty('--ap',(qq*(1-gg*.85)).toFixed(3));
+}
 function openApp(cell){
   if(cur||OUI.state!=='home'||(OUI.moved&&OUI.moved()))return;
   const id=cell.dataset.id,ico=cell.querySelector('.ico'),r=ico.getBoundingClientRect(),sr=$('#screen').getBoundingClientRect(),s=sc(),Wd=360,Hd=num('--H');
   const x=(r.left-sr.left)/s,y=(r.top-sr.top)/s,w=r.width/s,h=r.height/s,rad=w*.27;
-  const from=`inset(${y}px ${Wd-x-w}px ${Hd-y-h}px ${x}px round ${rad}px)`;
   const win=document.createElement('div');win.className='appwin';win.style.background=APPCOL[id]||'#fff';
   const dark=['settings','calc','camera'].includes(id);
   win.innerHTML=`<i class="splash ico" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${ICONS[id]}</i><div class="inner${dark?' dk':''}"><i class="ico big">${ICONS[id]}</i><h2>${T.apps[id]}</h2><p>OplusUI 17</p></div>`;
-  layer.append(win);layer.style.pointerEvents='auto';
-  win._from=from;win._icon={x,y,w,h};cur=win;
-  const sp=win.querySelector('.splash'),inn=win.querySelector('.inner');
-  const A=[win.animate([{clipPath:from},{clipPath:FULL}],{duration:540,easing:OPEN_E2,fill:'both'}),
-   /* little "jump" as it lands */
-   win.animate([{scale:1},{scale:1.028,offset:.58},{scale:1}],{duration:640,easing:'ease-out'}),
-   sp.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.5)'}],{duration:300,delay:40,easing:'ease-out',fill:'both'}),
-   inn.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:340,delay:170,easing:'ease-out',fill:'both'})];
-  A[0].onfinish=()=>{if(cur===win){A.forEach(a=>a.cancel());win.style.clipPath=FULL;sp.style.opacity=0;inn.style.opacity=1;win._ready=true}};
-  clearTimeout(bgT);scr.classList.add('appv');bgTo(1,.55);
+  win._sp_el=win.querySelector('.splash');win._in=win.querySelector('.inner');win._bi=win.querySelector('.inner .big');
+  win._g={x,y,w,h,rad,Wd,Hd,devRad:document.body.classList.contains('framed')?46:0,cy:260+48,big:96};
+  layer.append(win);layer.style.pointerEvents='auto';cur=win;
+  scr.classList.add('appv');scr.style.setProperty('--apd','0s');
+  const sp=win._sp=new OUI.Sp(2,p=>paint(win,p),250,.93);sp.set([0,0]);sp.to([100,0]);
+  sp.done=()=>{if(cur===win){win._ready=true}};
   $('#handleZone').classList.add('dark');
 }
 function closeApp(){
-  if(!cur)return;const win=cur;cur=null;
-  const sp=win.querySelector('.splash'),inn=win.querySelector('.inner');
-  /* read the live (mid-animation or mid-drag) state so closing never snaps */
-  const cs=getComputedStyle(win),curC=cs.clipPath==='none'?FULL:cs.clipPath,curT=cs.transform,curS=cs.scale==='none'?'1':cs.scale,io=getComputedStyle(inn).opacity;
-  win.getAnimations({subtree:true}).forEach(a=>a.cancel());
-  win.style.transform='';win.style.clipPath='';sp.style.opacity='';inn.style.opacity='';win._ready=false;
-  win.animate([{clipPath:curC,transform:curT,scale:curS},{clipPath:win._from,transform:'none',scale:1}],{duration:480,easing:CLOSE_E2,fill:'forwards'});
-  inn.animate([{opacity:io},{opacity:0}],{duration:160,easing:'ease-in',fill:'forwards'});
-  sp.animate([{opacity:0,transform:'scale(1.4)'},{opacity:1,transform:'scale(1)'}],{duration:260,delay:150,easing:'ease-out',fill:'forwards'});
-  bgTo(0,.5);bgT=setTimeout(()=>scr.classList.remove('appv'),560);
+  if(!cur)return;const win=cur;cur=null;win._ready=false;
+  const sp=win._sp;sp.k=230;sp.z=.95;
+  sp.done=()=>{win.remove();if(!cur){layer.style.pointerEvents='none';scr.classList.remove('appv');scr.style.setProperty('--ap',0)}};
+  sp.to([0,0]);
   $('#handleZone').classList.remove('dark');
-  setTimeout(()=>{win.remove();layer.style.pointerEvents='none'},520);
 }
 OUI.closeApp=closeApp;OUI.hasApp=()=>!!cur;OUI.openApp=openApp;OUI.mk=mk;OUI.T=T;OUI.APPS={GRID,GRID2,DOCK};
 
@@ -95,10 +92,10 @@ OUI.closeApp=closeApp;OUI.hasApp=()=>!!cur;OUI.openApp=openApp;OUI.mk=mk;OUI.T=T
 const hz=$('#handleZone');let y0=null,dp=0,t0=0;
 hz.addEventListener('pointerdown',e=>{y0=e.clientY;dp=0;t0=performance.now();hz.setPointerCapture(e.pointerId);hz.classList.add('drag')});
 hz.addEventListener('pointermove',e=>{if(y0==null)return;dp=Math.max(0,Math.min(1,(y0-e.clientY)/sc()/240));
-  if(cur&&cur._ready){cur.style.transform=`translateY(${-dp*34}px) scale(${1-dp*.24})`;cur.style.clipPath=`inset(0px 0px 0px 0px round ${dp*34}px)`;scr.style.setProperty('--apd','0s');scr.style.setProperty('--ap',1-dp*.85)}
+  if(cur&&cur._ready)cur._sp.set([100,dp*100]);
   else if(OUI.ccOpen&&OUI.ccDrag)OUI.ccDrag(dp)});
 const end=()=>{if(y0==null)return;const fast=dp>.06&&performance.now()-t0<220;
-  if(cur&&cur._ready){if(dp>.12||fast)closeApp();else{const w=cur;w.animate([{transform:w.style.transform,clipPath:w.style.clipPath},{transform:'none',clipPath:FULL}],{duration:300,easing:OPEN_E});w.style.transform='';w.style.clipPath=FULL;bgTo(1,.3)}}
+  if(cur&&cur._ready){if(dp>.12||fast)closeApp();else cur._sp.to([100,0],{k:320,z:.8})}
   else if(OUI.ccOpen){if(dp>.15||fast)OUI.closeCC();else OUI.ccDrag(0,true)}
   y0=null;hz.classList.remove('drag')};
 hz.addEventListener('pointerup',end);hz.addEventListener('pointercancel',end);
