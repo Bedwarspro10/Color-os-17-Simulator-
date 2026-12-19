@@ -56,6 +56,10 @@ const num=v=>parseFloat(getComputedStyle(root).getPropertyValue(v));
 const APPCOL={store:'#fff',games:'#f5f6fa',themes:'#fff',settings:'#2b2e38',wallet:'#f4f5f9',video:'#fff',notes:'#ffc233',gallery:'#3d8bff',phone:'#22c065',messages:'#22c065',browser:'#fff',camera:'#1a1b20',weather:'#3d8bff',calc:'#2a2d36',shot:'#3a86ff'};
 const FULL='inset(0px 0px 0px 0px round 0px)';
 const OPEN_E='cubic-bezier(.16,1,.3,1)',CLOSE_E='cubic-bezier(.32,.72,0,1)';
+const scr=$('#screen');
+const OPEN_E2='cubic-bezier(.22,.92,.2,1)',CLOSE_E2='cubic-bezier(.3,.85,.25,1)';
+function bgTo(v,dur){scr.style.setProperty('--apd',dur+'s');scr.style.setProperty('--ap',v)}
+let bgT=0;
 function openApp(cell){
   if(cur||OUI.state!=='home'||(OUI.moved&&OUI.moved()))return;
   const id=cell.dataset.id,ico=cell.querySelector('.ico'),r=ico.getBoundingClientRect(),sr=$('#screen').getBoundingClientRect(),s=sc(),Wd=360,Hd=num('--H');
@@ -66,22 +70,28 @@ function openApp(cell){
   win.innerHTML=`<i class="splash ico" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${ICONS[id]}</i><div class="inner${dark?' dk':''}"><i class="ico big">${ICONS[id]}</i><h2>${T.apps[id]}</h2><p>OplusUI 17</p></div>`;
   layer.append(win);layer.style.pointerEvents='auto';
   win._from=from;win._icon={x,y,w,h};cur=win;
-  const A=[win.animate([{clipPath:from},{clipPath:FULL}],{duration:600,easing:OPEN_E,fill:'both'}),
-   win.querySelector('.splash').animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.3)'}],{duration:320,delay:80,easing:'ease-out',fill:'both'}),
-   win.querySelector('.inner').animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{duration:380,delay:170,easing:'ease-out',fill:'both'})];
-  A[0].onfinish=()=>{if(cur===win){A.forEach(a=>a.cancel());win.style.clipPath=FULL;win.querySelector('.splash').style.opacity=0;win.querySelector('.inner').style.opacity=1;win._ready=true}};
-  $('#home').classList.add('away');$('#handleZone').classList.add('dark');
+  const sp=win.querySelector('.splash'),inn=win.querySelector('.inner');
+  const A=[win.animate([{clipPath:from},{clipPath:FULL}],{duration:540,easing:OPEN_E2,fill:'both'}),
+   /* little "jump" as it lands */
+   win.animate([{scale:1},{scale:1.028,offset:.58},{scale:1}],{duration:640,easing:'ease-out'}),
+   sp.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.5)'}],{duration:300,delay:40,easing:'ease-out',fill:'both'}),
+   inn.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:340,delay:170,easing:'ease-out',fill:'both'})];
+  A[0].onfinish=()=>{if(cur===win){A.forEach(a=>a.cancel());win.style.clipPath=FULL;sp.style.opacity=0;inn.style.opacity=1;win._ready=true}};
+  clearTimeout(bgT);scr.classList.add('appv');bgTo(1,.55);
+  $('#handleZone').classList.add('dark');
 }
 function closeApp(){
   if(!cur)return;const win=cur;cur=null;
   const sp=win.querySelector('.splash'),inn=win.querySelector('.inner');
-  const curT=win.style.transform||'none',curC=win.style.clipPath||FULL,io=getComputedStyle(inn).opacity;
+  /* read the live (mid-animation or mid-drag) state so closing never snaps */
+  const cs=getComputedStyle(win),curC=cs.clipPath==='none'?FULL:cs.clipPath,curT=cs.transform,curS=cs.scale==='none'?'1':cs.scale,io=getComputedStyle(inn).opacity;
   win.getAnimations({subtree:true}).forEach(a=>a.cancel());
   win.style.transform='';win.style.clipPath='';sp.style.opacity='';inn.style.opacity='';win._ready=false;
-  win.animate([{transform:curT,clipPath:curC},{transform:'none',clipPath:win._from}],{duration:480,easing:CLOSE_E,fill:'forwards'});
-  inn.animate([{opacity:io},{opacity:0}],{duration:170,easing:'ease-in',fill:'forwards'});
-  sp.animate([{opacity:0,transform:'scale(1.3)'},{opacity:1,transform:'scale(1)'}],{duration:260,delay:120,easing:'ease-out',fill:'forwards'});
-  $('#home').classList.remove('away');$('#handleZone').classList.remove('dark');
+  win.animate([{clipPath:curC,transform:curT,scale:curS},{clipPath:win._from,transform:'none',scale:1}],{duration:480,easing:CLOSE_E2,fill:'forwards'});
+  inn.animate([{opacity:io},{opacity:0}],{duration:160,easing:'ease-in',fill:'forwards'});
+  sp.animate([{opacity:0,transform:'scale(1.4)'},{opacity:1,transform:'scale(1)'}],{duration:260,delay:150,easing:'ease-out',fill:'forwards'});
+  bgTo(0,.5);bgT=setTimeout(()=>scr.classList.remove('appv'),560);
+  $('#handleZone').classList.remove('dark');
   setTimeout(()=>{win.remove();layer.style.pointerEvents='none'},520);
 }
 OUI.closeApp=closeApp;OUI.hasApp=()=>!!cur;
@@ -90,10 +100,10 @@ OUI.closeApp=closeApp;OUI.hasApp=()=>!!cur;
 const hz=$('#handleZone');let y0=null,dp=0,t0=0;
 hz.addEventListener('pointerdown',e=>{y0=e.clientY;dp=0;t0=performance.now();hz.setPointerCapture(e.pointerId);hz.classList.add('drag')});
 hz.addEventListener('pointermove',e=>{if(y0==null)return;dp=Math.max(0,Math.min(1,(y0-e.clientY)/sc()/240));
-  if(cur&&cur._ready){cur.style.transform=`translateY(${-dp*34}px) scale(${1-dp*.24})`;cur.style.clipPath=`inset(0px 0px 0px 0px round ${dp*34}px)`}
+  if(cur&&cur._ready){cur.style.transform=`translateY(${-dp*34}px) scale(${1-dp*.24})`;cur.style.clipPath=`inset(0px 0px 0px 0px round ${dp*34}px)`;scr.style.setProperty('--apd','0s');scr.style.setProperty('--ap',1-dp*.85)}
   else if(OUI.ccOpen&&OUI.ccDrag)OUI.ccDrag(dp)});
 const end=()=>{if(y0==null)return;const fast=dp>.06&&performance.now()-t0<220;
-  if(cur&&cur._ready){if(dp>.12||fast)closeApp();else{const w=cur;w.animate([{transform:w.style.transform,clipPath:w.style.clipPath},{transform:'none',clipPath:FULL}],{duration:300,easing:OPEN_E});w.style.transform='';w.style.clipPath=FULL}}
+  if(cur&&cur._ready){if(dp>.12||fast)closeApp();else{const w=cur;w.animate([{transform:w.style.transform,clipPath:w.style.clipPath},{transform:'none',clipPath:FULL}],{duration:300,easing:OPEN_E});w.style.transform='';w.style.clipPath=FULL;bgTo(1,.3)}}
   else if(OUI.ccOpen){if(dp>.15||fast)OUI.closeCC();else OUI.ccDrag(0,true)}
   y0=null;hz.classList.remove('drag')};
 hz.addEventListener('pointerup',end);hz.addEventListener('pointercancel',end);
